@@ -1612,3 +1612,32 @@ a {
     }
 
 }
+
+
+/* Human support escalation actions */
+
+.escalation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.escalation-actions form {
+    margin: 0;
+}
+
+.escalation-actions .feedback-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.escalation-actions .feedback-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

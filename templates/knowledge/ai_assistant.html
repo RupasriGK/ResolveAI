@@ -401,6 +401,7 @@
                                         <p>Thank you for confirming that the AI solution helped you.</p>
                                     </div>
 
+                                
                                 {% elif feedback_value == "NOT_HELPFUL" %}
 
                                     <div class="resolution-icon">
@@ -408,10 +409,38 @@
                                     </div>
 
                                     <div class="resolution-content">
-                                        <h3>Thank you for your feedback.</h3>
-                                        <p>We're sorry the suggested solution didn't resolve your issue.</p>
-                                        <p>You can request assistance from a human IT support agent.</p>
+                                        <h3>Would you like human IT support?</h3>
+
+                                        <p>
+                                            Your issue is not resolved yet.
+                                            You can create a support ticket and our IT team
+                                            will investigate your problem.
+                                        </p>
+
+                                        <div class="escalation-actions">
+
+                                            <form method="POST"
+                                                action="{% url 'dashboard:escalate_conversation' conversation_id=conversation.id %}">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit" class="feedback-btn helpful">
+                                                    <i class="fa-solid fa-ticket"></i>
+                                                    Yes, Create Support Ticket
+                                                </button>
+
+                                            </form>
+
+                                            <a href="{% url 'knowledge:ai_assistant' %}"
+                                            class="feedback-btn not-helpful">
+                                                Not Now
+                                            </a>
+
+                                        </div>
                                     </div>
+
+
+                                    
 
                                 {% endif %}
 

@@ -10,6 +10,11 @@ from .forms import TicketCreateForm
 
 from django.shortcuts import get_object_or_404
 
+from django.views.decorators.http import require_POST
+from django.db import transaction
+
+from support.models import Conversation, Message
+
 
 @login_required
 def create_ticket(request, user_uuid):
@@ -114,3 +119,91 @@ def ticket_detail(request, user_uuid, ticket_uuid):
         "tickets/ticket_detail.html",
         context
     )
+
+
+
+@login_required
+@require_POST
+def escalate_conversation(request, conversation_id):
+
+    if request.user.role != "EMPLOYEE":
+        raise Http404("Page not found")
+
+    try:
+        with transaction.atomic():
+
+            conversation = get_object_or_404(
+                Conversation.objects.select_for_update(),
+                id=conversation_id,
+                employee=request.user
+            )
+
+            # Prevent duplicate ticket creation.
+            if conversation.ticket_id:
+                ticket = conversation.ticket
+
+            else:
+                # Only active conversations can be escalated.
+                if conversation.status != Conversation.Status.ACTIVE:
+                    raise Http404("Conversation cannot be escalated.")
+
+                employee_messages = conversation.messages.filter(
+                    role=Message.Role.EMPLOYEE
+                ).order_by("created_at")
+
+                first_message = employee_messages.first()
+
+                if not first_message:
+                    raise ValueError("No employee message found.")
+
+                # Build the conversation transcript.
+                transcript = []
+
+                for message in conversation.messages.order_by("created_at"):
+                    role = (
+                        "Employee"
+                        if message.role == Message.Role.EMPLOYEE
+                        else "ITResolve AI"
+                    )
+
+                    transcript.append(
+                        f"{role}:\n{message.content}"
+                    )
+
+                description = (
+                    "This ticket was created through AI Assistant escalation.\n\n"
+                    "Conversation transcript:\n\n"
+                    + "\n\n".join(transcript)
+                )
+
+                # Create ticket only after employee confirmation.
+                ticket = Ticket.objects.create(
+                    title=conversation.title[:200],
+                    description=description,
+                    category="AI Escalation",
+                    priority=Ticket.Priority.MEDIUM,
+                    created_by=request.user
+                )
+
+                # Link ticket and update conversation status.
+                conversation.ticket = ticket
+                conversation.status = Conversation.Status.ESCALATED
+
+                conversation.save(
+                    update_fields=["ticket", "status", "updated_at"]
+                )
+
+        messages.success(
+            request,
+            f"Support ticket {ticket.uuid} created successfully!"
+        )
+
+        return redirect(
+            "dashboard:ticket_detail",
+            user_uuid=request.user.id,
+            ticket_uuid=ticket.uuid
+        )
+
+    except ValueError as error:
+        messages.error(request, str(error))
+        return redirect("knowledge:ai_assistant")

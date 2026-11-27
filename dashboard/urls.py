@@ -33,4 +33,10 @@ urlpatterns = [
         ticket_views.ticket_detail,
         name="ticket_detail"
     ),
+
+    path(
+        "conversations/<uuid:conversation_id>/escalate/",
+        ticket_views.escalate_conversation,
+        name="escalate_conversation"
+    ),
 ]
