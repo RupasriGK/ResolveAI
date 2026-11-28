@@ -1,0 +1,1100 @@
+
+{% extends "base/agent_base.html" %}
+{% load static %}
+
+{% block title %}ITResolve AI | Ticket Details{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/agent-dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
+
+<style>
+.agent-detail-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Top navigation */
+.detail-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    color: #94a3b8;
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.detail-back-link:hover {
+    color: #a5b4fc;
+}
+
+/* Main ticket header */
+.detail-header-card {
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--card-bg, #151b2b);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.detail-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.detail-title-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.detail-ticket-reference {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+}
+
+.detail-ticket-title {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin: 0 0 12px;
+    color: #e2e8f0;
+    word-break: break-word;
+}
+
+.detail-ticket-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.detail-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.detail-priority-low {
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.1);
+}
+
+.detail-priority-medium {
+    color: #facc15;
+    background: rgba(234, 179, 8, 0.1);
+}
+
+.detail-priority-high {
+    color: #fb923c;
+    background: rgba(249, 115, 22, 0.1);
+}
+
+.detail-priority-critical {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.detail-status-open {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.detail-status-in_progress {
+    color: #c084fc;
+    background: rgba(168, 85, 247, 0.1);
+}
+
+.detail-status-resolved {
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.1);
+}
+
+.detail-category-badge {
+    color: #a5b4fc;
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.detail-header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(99, 102, 241, 0.12);
+    color: #a5b4fc;
+    font-size: 21px;
+}
+
+/* Information grid */
+.detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.detail-info-item {
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(148, 163, 184, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.09);
+    min-width: 0;
+}
+
+.detail-info-label {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.detail-info-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    word-break: break-word;
+}
+
+/* Content cards */
+.detail-content-card {
+    background: var(--card-bg, #151b2b);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.detail-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 19px 22px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.detail-card-header-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(99, 102, 241, 0.12);
+    color: #a5b4fc;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.detail-card-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    color: #e2e8f0;
+}
+
+.detail-card-header p {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 4px 0 0;
+}
+
+.detail-card-body {
+    padding: 22px;
+}
+
+.detail-description {
+    font-size: 14px;
+    line-height: 1.85;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Conversation */
+.detail-conversation {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.detail-message {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    background: rgba(148, 163, 184, 0.035);
+}
+
+.detail-message.employee {
+    border-left: 3px solid #60a5fa;
+}
+
+.detail-message.ai {
+    border-left: 3px solid #a78bfa;
+}
+
+.detail-message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.detail-message-role {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.detail-message-time {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.detail-message-content {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-no-conversation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 36px 20px;
+    color: #94a3b8;
+}
+
+.detail-no-conversation i {
+    font-size: 28px;
+    margin-bottom: 12px;
+    color: #64748b;
+}
+
+.detail-no-conversation p {
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Footer */
+.detail-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.detail-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    background: rgba(148, 163, 184, 0.05);
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.detail-back-button:hover {
+    background: rgba(148, 163, 184, 0.1);
+}
+
+@media (max-width: 1000px) {
+    .detail-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .detail-header-card {
+        padding: 18px;
+    }
+
+    .detail-header-top {
+        gap: 12px;
+    }
+
+    .detail-ticket-title {
+        font-size: 19px;
+    }
+
+    .detail-header-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .detail-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-card-header {
+        padding: 16px;
+    }
+
+    .detail-card-body {
+        padding: 16px;
+    }
+
+    .detail-message-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* Ticket Resolution */
+.detail-resolution-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.detail-resolution-textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(148, 163, 184, 0.04);
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.detail-resolution-textarea:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.detail-resolution-textarea::placeholder {
+    color: #64748b;
+}
+
+.detail-resolution-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.detail-resolution-submit:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+}
+
+.detail-resolution-completed {
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    background: rgba(34, 197, 94, 0.06);
+}
+
+.detail-resolution-completed-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: #4ade80;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.detail-resolution-date {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.detail-resolution-notes {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-resolution-warning {
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: rgba(234, 179, 8, 0.08);
+    border: 1px solid rgba(234, 179, 8, 0.15);
+    color: #facc15;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .detail-resolution-submit {
+        width: 100%;
+    }
+}
+
+/* Ticket Communication */
+.detail-communication {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.detail-communication-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.detail-communication-message {
+    max-width: 85%;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: rgba(148, 163, 184, 0.035);
+}
+
+.detail-communication-message.employee {
+    align-self: flex-start;
+    border-left: 3px solid #60a5fa;
+}
+
+.detail-communication-message.staff {
+    align-self: flex-end;
+    border-right: 3px solid #4ade80;
+}
+
+.detail-communication-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.detail-communication-sender {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detail-communication-sender.employee {
+    color: #60a5fa;
+}
+
+.detail-communication-sender.staff {
+    color: #4ade80;
+}
+
+.detail-communication-time {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.detail-communication-text {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-communication-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 6px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.detail-communication-textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 14px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(148, 163, 184, 0.04);
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+}
+
+.detail-communication-textarea:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.detail-communication-textarea::placeholder {
+    color: #64748b;
+}
+
+.detail-communication-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #4f46e5;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.detail-communication-submit:hover {
+    background: #4338ca;
+    transform: translateY(-1px);
+}
+
+.detail-communication-empty {
+    padding: 30px 20px;
+    text-align: center;
+    color: #94a3b8;
+    border: 1px dashed rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+}
+
+.detail-communication-empty i {
+    font-size: 26px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.detail-communication-empty p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.detail-communication-closed {
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: rgba(234, 179, 8, 0.08);
+    border: 1px solid rgba(234, 179, 8, 0.15);
+    color: #facc15;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .detail-communication-message {
+        max-width: 100%;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .detail-communication-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .detail-communication-submit {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block page_heading %}Ticket Details{% endblock %}
+{% block page_subtitle %}Review and investigate employee support requests.{% endblock %}
+{% block assigned_tickets_active %}active{% endblock %}
+
+{% block content %}
+
+<div class="agent-detail-page">
+
+    <!-- Back link -->
+    <a href="{% url 'tickets:my_assigned_tickets' %}" class="detail-back-link">
+        <i class="fas fa-arrow-left"></i>
+        Back to My Assigned Tickets
+    </a>
+
+    <!-- Ticket Header -->
+    <section class="detail-header-card">
+
+        <div class="detail-header-top">
+
+            <div class="detail-title-area">
+
+                <div class="detail-ticket-reference">
+                    Ticket ID: {{ ticket.uuid }}
+                </div>
+
+                <h2 class="detail-ticket-title">
+                    {{ ticket.title }}
+                </h2>
+
+                <div class="detail-ticket-meta">
+
+                    <span class="detail-badge detail-priority-{{ ticket.priority|lower }}">
+                        <i class="fas fa-flag"></i>
+                        {{ ticket.get_priority_display }} Priority
+                    </span>
+
+                    <span class="detail-badge detail-status-{{ ticket.status|lower }}">
+                        {{ ticket.get_status_display }}
+                    </span>
+
+                    <span class="detail-badge detail-category-badge">
+                        <i class="fas fa-folder"></i>
+                        {{ ticket.category }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="detail-header-icon">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+
+        </div>
+
+        <!-- Ticket Information -->
+        <div class="detail-info-grid">
+
+            <div class="detail-info-item">
+                <div class="detail-info-label">
+                    <i class="fas fa-user"></i>
+                    Reported By
+                </div>
+                <div class="detail-info-value">
+                    {{ ticket.created_by.username }}
+                </div>
+            </div>
+
+            <div class="detail-info-item">
+                <div class="detail-info-label">
+                    <i class="fas fa-user-shield"></i>
+                    Assigned Agent
+                </div>
+                <div class="detail-info-value">
+                    {% if ticket.assigned_to %}
+                        {{ ticket.assigned_to.username }}
+                    {% else %}
+                        Unassigned
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="detail-info-item">
+                <div class="detail-info-label">
+                    <i class="fas fa-calendar"></i>
+                    Created
+                </div>
+                <div class="detail-info-value">
+                    {{ ticket.created_at|date:"M d, Y - h:i A" }}
+                </div>
+            </div>
+
+            <div class="detail-info-item">
+                <div class="detail-info-label">
+            <i class="fas fa-clock"></i>
+                    Last Updated
+                </div>
+                <div class="detail-info-value">
+                    {{ ticket.updated_at|date:"M d, Y - h:i A" }}
+                </div>
+            </div>
+
+            <div class="detail-info-item">
+                <div class="detail-info-label">
+                    <i class="fas fa-layer-group"></i>
+                    Category
+                </div>
+                <div class="detail-info-value">
+                    {{ ticket.category }}
+                </div>
+            </div>
+
+            <div class="detail-info-item">
+                <div class="detail-info-label">
+                    <i class="fas fa-hashtag"></i>
+                    Ticket Reference
+                </div>
+                <div class="detail-info-value">
+                    #{{ ticket.uuid|stringformat:"s"|slice:":8" }}
+            </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Issue Description -->
+    <section class="detail-content-card">
+
+        <div class="detail-card-header">
+            <div class="detail-card-header-icon">
+                <i class="fas fa-align-left"></i>
+            </div>
+            <div>
+                <h3>Issue Description</h3>
+                <p>Details provided when the support request was created</p>
+            </div>
+        </div>
+
+        <div class="detail-card-body">
+            <div class="detail-description">{{ ticket.description }}</div>
+        </div>
+
+    </section>
+
+    <!-- AI Conversation -->
+    <section class="detail-content-card">
+
+        <div class="detail-card-header">
+            <div class="detail-card-header-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div>
+                <h3>AI Troubleshooting Conversation</h3>
+                <p>Previous conversation between the employee and ITResolve AI</p>
+            </div>
+        </div>
+
+        <div class="detail-card-body">
+
+            {% if conversation_messages %}
+
+                <div class="detail-conversation">
+
+                    {% for message in conversation_messages %}
+
+                        <div class="detail-message {% if message.role == 'EMPLOYEE' %}employee{% else %}ai{% endif %}">
+
+                            <div class="detail-message-header">
+
+                                <div class="detail-message-role">
+                                    {% if message.role == "EMPLOYEE" %}
+                                        <i class="fas fa-user"></i>
+                                        Employee
+                                    {% else %}
+                                        <i class="fas fa-robot"></i>
+                                        ITResolve AI
+                                    {% endif %}
+                                </div>
+
+                                <div class="detail-message-time">
+                                    {{ message.created_at|date:"M d, Y - h:i A" }}
+                                </div>
+
+                            </div>
+
+                            <div class="detail-message-content">{{ message.content }}</div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="detail-no-conversation">
+                    <i class="fas fa-comments"></i>
+                    <p>No AI conversation is linked to this ticket.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Ticket Communication -->
+    <section class="detail-content-card">
+
+        <div class="detail-card-header">
+            <div class="detail-card-header-icon">
+                <i class="fas fa-comments"></i>
+            </div>
+
+            <div>
+                <h3>Ticket Communication</h3>
+                <p>Direct communication between the employee and IT support</p>
+            </div>
+        </div>
+
+        <div class="detail-card-body">
+
+            <div class="detail-communication">
+
+                <!-- Message History -->
+                {% if ticket_messages %}
+
+                    <div class="detail-communication-list">
+
+                        {% for message in ticket_messages %}
+
+                            {% if message.sender == ticket.created_by %}
+
+                                <!-- Employee Message -->
+                                <div class="detail-communication-message employee">
+
+                                    <div class="detail-communication-header">
+
+                                        <div class="detail-communication-sender employee">
+                                            <i class="fas fa-user"></i>
+                                            {{ message.sender.username }}
+                                            <span>(Employee)</span>
+                                        </div>
+
+                                        <div class="detail-communication-time">
+                                            {{ message.created_at|date:"M d, Y - h:i A" }}
+                                        </div>
+
+                                    </div>
+
+                                    <div class="detail-communication-text">
+                                        {{ message.message }}
+                                    </div>
+
+                                </div>
+
+                            {% else %}
+
+                                <!-- IT Support Message -->
+                                <div class="detail-communication-message staff">
+
+                                    <div class="detail-communication-header">
+
+                                        <div class="detail-communication-sender staff">
+                                            <i class="fas fa-user-shield"></i>
+                                            {{ message.sender.username }}
+                                            <span>(IT Support)</span>
+                                        </div>
+
+                                        <div class="detail-communication-time">
+                                            {{ message.created_at|date:"M d, Y - h:i A" }}
+                                        </div>
+
+                                    </div>
+
+                                    <div class="detail-communication-text">
+                                        {{ message.message }}
+                                    </div>
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="detail-communication-empty">
+                        <i class="fas fa-comment-dots"></i>
+                        <p>No messages yet. Start communicating with the employee.</p>
+                    </div>
+
+                {% endif %}
+
+                <!-- Send Message -->
+                {% if ticket.status != "RESOLVED" %}
+
+                    {% if ticket.assigned_to == request.user or request.user.role == "ADMIN" %}
+
+                        <form
+                            method="POST"
+                            action="{% url 'tickets:send_ticket_message' ticket.uuid %}"
+                            class="detail-communication-form"
+                        >
+                            {% csrf_token %}
+
+                            <div>
+                                <label for="id_message" class="detail-info-label">
+                                    Send Message to Employee
+                                </label>
+
+                                <textarea
+                                    name="message"
+                                    id="id_message"
+                                    class="detail-communication-textarea"
+                                    placeholder="Type your message to the employee..."
+                                    rows="4"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <button type="submit" class="detail-communication-submit">
+                                <i class="fas fa-paper-plane"></i>
+                                Send Message
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="detail-communication-closed">
+                            <i class="fas fa-info-circle"></i>
+                            Only the assigned IT agent can communicate on this ticket.
+                        </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="detail-communication-closed">
+                        <i class="fas fa-lock"></i>
+                        This ticket has been resolved. Communication is now read-only.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+        <!-- Ticket Resolution -->
+    <section class="detail-content-card">
+
+        <div class="detail-card-header">
+            <div class="detail-card-header-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+
+            <div>
+                <h3>Ticket Resolution</h3>
+                <p>
+                    Record the solution provided to resolve this technical issue.
+                </p>
+            </div>
+        </div>
+
+        <div class="detail-card-body">
+
+            {% if ticket.status == "RESOLVED" %}
+
+                <div class="detail-resolution-completed">
+
+                    <div class="detail-resolution-completed-header">
+                        <i class="fas fa-check-circle"></i>
+                        Ticket Resolved
+                    </div>
+
+                    {% if ticket.resolved_at %}
+                        <div class="detail-resolution-date">
+                            <i class="fas fa-calendar-check"></i>
+                            Resolved on:
+                            {{ ticket.resolved_at|date:"M d, Y - h:i A" }}
+                        </div>
+                    {% endif %}
+
+                    <div class="detail-resolution-notes">
+                        {{ ticket.resolution_notes }}
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                {% if ticket.assigned_to == request.user or request.user.role == "ADMIN" %}
+
+                    <form
+                        method="POST"
+                        action="{% url 'tickets:resolve_ticket' ticket.uuid %}"
+                        class="detail-resolution-form"
+                    >
+                        {% csrf_token %}
+
+                        <label for="resolution_notes" class="detail-info-label">
+                            Resolution Notes
+                        </label>
+
+                        <textarea
+                            name="resolution_notes"
+                            id="resolution_notes"
+                            class="detail-resolution-textarea"
+                            placeholder="Describe how you resolved the employee's issue..."
+                            required
+                        ></textarea>
+
+                        <div class="detail-resolution-warning">
+                            <i class="fas fa-info-circle"></i>
+                            Once resolved, this ticket will be marked as closed.
+                            Make sure your resolution notes accurately describe
+                            the solution provided.
+                        </div>
+
+                        <button type="submit" class="detail-resolution-submit">
+                            <i class="fas fa-check-circle"></i>
+                            Resolve Ticket
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="detail-resolution-warning">
+                        This ticket must be assigned to an IT agent before it can be resolved.
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <div class="detail-footer">
+        <a href="{% url 'tickets:my_assigned_tickets' %}" class="detail-back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to My Tickets
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

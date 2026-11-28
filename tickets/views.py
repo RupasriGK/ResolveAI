@@ -1,17 +1,19 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 from django.http import Http404
-
-from .models import Ticket
-from .forms import TicketCreateForm
-
-from django.shortcuts import get_object_or_404
-
 from django.views.decorators.http import require_POST
 from django.db import transaction
+from django.utils import timezone
+
+from .models import Ticket, TicketMessage
+from .forms import (
+    TicketCreateForm,
+    TicketResolutionForm,
+    TicketMessageForm,
+)
 
 from support.models import Conversation, Message
 
@@ -96,6 +98,7 @@ def my_tickets(request, user_uuid):
         context
     )
 
+
 @login_required
 def ticket_detail(request, user_uuid, ticket_uuid):
 
@@ -110,8 +113,15 @@ def ticket_detail(request, user_uuid, ticket_uuid):
         created_by=request.user
     )
 
+    # Retrieve ticket communication messages
+    ticket_messages = ticket.communication_messages.select_related(
+        "sender"
+    ).all()
+
     context = {
         "ticket": ticket,
+        "ticket_messages": ticket_messages,
+        "message_form": TicketMessageForm(),
     }
 
     return render(
@@ -120,6 +130,75 @@ def ticket_detail(request, user_uuid, ticket_uuid):
         context
     )
 
+
+@login_required
+@require_POST
+def send_ticket_message(request, ticket_uuid):
+    """
+    Allow the ticket owner, assigned IT agent, or Admin
+    to communicate through an active support ticket.
+    """
+
+    ticket = get_object_or_404(
+        Ticket.objects.select_related("created_by", "assigned_to"),
+        uuid=ticket_uuid
+    )
+
+    # Employee can communicate only on their own ticket.
+    if request.user.role == "EMPLOYEE":
+        if ticket.created_by != request.user:
+            raise Http404("Page not found")
+
+    # IT agent can communicate only on tickets assigned to them.
+    elif request.user.role == "IT_AGENT":
+        if ticket.assigned_to != request.user:
+            raise Http404("Page not found")
+
+    # Admin can access any ticket.
+    elif request.user.role != "ADMIN":
+        raise Http404("Page not found")
+
+    # Resolved tickets are read-only.
+    if ticket.status == Ticket.Status.RESOLVED:
+        messages.warning(
+            request,
+            "This ticket is resolved. New messages cannot be sent."
+        )
+
+    else:
+        form = TicketMessageForm(request.POST)
+
+        if form.is_valid():
+            TicketMessage.objects.create(
+                ticket=ticket,
+                sender=request.user,
+                message=form.cleaned_data["message"]
+            )
+
+            messages.success(
+                request,
+                "Message sent successfully!"
+            )
+
+        else:
+            messages.error(
+                request,
+                "Please enter a valid message."
+            )
+
+    # Redirect employee to their ticket details.
+    if request.user.role == "EMPLOYEE":
+        return redirect(
+            "dashboard:ticket_detail",
+            user_uuid=request.user.id,
+            ticket_uuid=ticket.uuid
+        )
+
+    # Redirect IT Agent/Admin to agent ticket details.
+    return redirect(
+        "tickets:agent_ticket_detail",
+        ticket_uuid=ticket.uuid
+    )
 
 
 @login_required
@@ -207,3 +286,327 @@ def escalate_conversation(request, conversation_id):
     except ValueError as error:
         messages.error(request, str(error))
         return redirect("knowledge:ai_assistant")
+
+
+@login_required
+def agent_ticket_queue(request):
+    """
+    Display active, unassigned tickets for IT agents and admins.
+    """
+
+    if request.user.role not in ["IT_AGENT", "ADMIN"]:
+        raise Http404("Page not found")
+
+    # Only active, unassigned tickets belong in the queue
+    tickets = Ticket.objects.filter(
+        assigned_to__isnull=True,
+        status__in=[
+            Ticket.Status.OPEN,
+            Ticket.Status.IN_PROGRESS,
+        ],
+    ).select_related("created_by").order_by("-created_at")
+
+    # Search
+    search_query = request.GET.get("search", "").strip()
+
+    if search_query:
+        tickets = tickets.filter(
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(category__icontains=search_query) |
+            Q(created_by__username__icontains=search_query)
+        )
+
+    # Status filter
+    selected_status = request.GET.get("status", "")
+
+    valid_statuses = [
+        Ticket.Status.OPEN,
+        Ticket.Status.IN_PROGRESS,
+    ]
+
+    if selected_status in valid_statuses:
+        tickets = tickets.filter(status=selected_status)
+    else:
+        selected_status = ""
+
+    # Priority filter
+    selected_priority = request.GET.get("priority", "")
+
+    valid_priorities = [
+        choice[0] for choice in Ticket.Priority.choices
+    ]
+
+    if selected_priority in valid_priorities:
+        tickets = tickets.filter(priority=selected_priority)
+    else:
+        selected_priority = ""
+
+    # Total active unassigned tickets
+    total_unassigned = Ticket.objects.filter(
+        assigned_to__isnull=True,
+        status__in=[
+            Ticket.Status.OPEN,
+            Ticket.Status.IN_PROGRESS,
+        ],
+    ).count()
+
+    context = {
+        "tickets": tickets,
+        "search_query": search_query,
+        "selected_status": selected_status,
+        "selected_priority": selected_priority,
+        "total_unassigned": total_unassigned,
+    }
+
+    return render(
+        request,
+        "tickets/agent_ticket_queue.html",
+        context
+    )
+
+
+@login_required
+@require_POST
+def assign_ticket_to_self(request, ticket_uuid):
+    """
+    Allow an IT agent or admin to assign an unassigned ticket to themselves.
+    """
+
+    if request.user.role not in ["IT_AGENT", "ADMIN"]:
+        raise Http404("Page not found")
+
+    try:
+        with transaction.atomic():
+
+            ticket = Ticket.objects.select_for_update().get(
+                uuid=ticket_uuid
+            )
+
+            # Prevent claiming already assigned tickets
+            if ticket.assigned_to is not None:
+                messages.warning(
+                    request,
+                    "This ticket has already been assigned to another agent."
+                )
+                return redirect("tickets:agent_ticket_queue")
+
+            # Only active tickets can be claimed
+            if ticket.status not in [
+                Ticket.Status.OPEN,
+                Ticket.Status.IN_PROGRESS,
+            ]:
+                messages.warning(
+                    request,
+                    "This ticket is no longer available for assignment."
+                )
+                return redirect("tickets:agent_ticket_queue")
+
+            # Assign ticket to the logged-in agent
+            ticket.assigned_to = request.user
+
+            # Move the ticket into active work
+            ticket.status = Ticket.Status.IN_PROGRESS
+
+            ticket.save(
+                update_fields=[
+                    "assigned_to",
+                    "status",
+                    "updated_at",
+                ]
+            )
+
+        messages.success(
+            request,
+            f'Ticket "{ticket.title}" has been assigned to you.'
+        )
+
+    except Ticket.DoesNotExist:
+        messages.error(
+            request,
+            "Ticket not found."
+        )
+
+    return redirect("tickets:agent_ticket_queue")
+
+
+@login_required
+def my_assigned_tickets(request):
+    if request.user.role not in ["IT_AGENT", "ADMIN"]:
+        raise Http404("Page not found")
+
+    tickets = Ticket.objects.filter(
+        assigned_to=request.user
+    ).select_related("created_by", "assigned_to").order_by("-updated_at")
+
+    # Search
+    search_query = request.GET.get("search", "").strip()
+
+    if search_query:
+        tickets = tickets.filter(
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(category__icontains=search_query) |
+            Q(created_by__username__icontains=search_query)
+        )
+
+    # Status filter
+    selected_status = request.GET.get("status", "")
+
+    if selected_status:
+        tickets = tickets.filter(status=selected_status)
+
+    # Priority filter
+    selected_priority = request.GET.get("priority", "")
+
+    if selected_priority:
+        tickets = tickets.filter(priority=selected_priority)
+
+    context = {
+        "tickets": tickets,
+        "search_query": search_query,
+        "selected_status": selected_status,
+        "selected_priority": selected_priority,
+        "total_assigned": Ticket.objects.filter(
+            assigned_to=request.user
+        ).count(),
+    }
+
+    return render(
+        request,
+        "tickets/my_assigned_tickets.html",
+        context
+    )
+
+
+@login_required
+def agent_ticket_detail(request, ticket_uuid):
+    """
+    Display ticket details for the assigned IT agent.
+    Admins can view any ticket.
+    """
+
+    # Restrict access to agents and admins
+    if request.user.role not in ["IT_AGENT", "ADMIN"]:
+        raise Http404("Page not found")
+
+    ticket = get_object_or_404(
+        Ticket.objects.select_related("created_by", "assigned_to"),
+        uuid=ticket_uuid
+    )
+
+    # Agents can only view tickets assigned to themselves.
+    # Admins can view all tickets.
+    if request.user.role == "IT_AGENT":
+        if ticket.assigned_to != request.user:
+            raise Http404("Page not found")
+
+    # Get the conversation linked to this ticket, if available
+    conversation = Conversation.objects.filter(
+        ticket=ticket
+    ).first()
+
+    conversation_messages = []
+
+    if conversation:
+        conversation_messages = conversation.messages.order_by(
+            "created_at"
+        )
+
+    # Get ticket communication messages
+    ticket_messages = ticket.communication_messages.select_related(
+        "sender"
+    ).all()
+
+    context = {
+        "ticket": ticket,
+        "conversation": conversation,
+        "conversation_messages": conversation_messages,
+        "ticket_messages": ticket_messages,
+        "message_form": TicketMessageForm(),
+    }
+
+    return render(
+        request,
+        "tickets/agent_ticket_detail.html",
+        context
+    )
+
+
+@login_required
+@require_POST
+def resolve_ticket(request, ticket_uuid):
+    """
+    Allow the assigned IT agent or an Admin to resolve a ticket.
+    Save resolution notes and resolution timestamp.
+    """
+
+    # Restrict access to IT agents and admins
+    if request.user.role not in ["IT_AGENT", "ADMIN"]:
+        raise Http404("Page not found")
+
+    try:
+        with transaction.atomic():
+
+            ticket = Ticket.objects.select_for_update().get(
+                uuid=ticket_uuid
+            )
+
+            # IT agents can resolve only tickets assigned to them.
+            # Admins can resolve any ticket.
+            if request.user.role == "IT_AGENT":
+                if ticket.assigned_to != request.user:
+                    raise Http404("Page not found")
+
+            # Prevent resolving an already resolved ticket
+            if ticket.status == Ticket.Status.RESOLVED:
+                messages.warning(
+                    request,
+                    "This ticket has already been resolved."
+                )
+                return redirect(
+                    "tickets:agent_ticket_detail",
+                    ticket_uuid=ticket.uuid
+                )
+
+            form = TicketResolutionForm(request.POST)
+
+            if form.is_valid():
+                ticket.resolution_notes = form.cleaned_data[
+                    "resolution_notes"
+                ]
+                ticket.status = Ticket.Status.RESOLVED
+                ticket.resolved_at = timezone.now()
+
+                ticket.save(
+                    update_fields=[
+                        "resolution_notes",
+                        "status",
+                        "resolved_at",
+                        "updated_at",
+                    ]
+                )
+
+                messages.success(
+                    request,
+                    "Ticket resolved successfully."
+                )
+
+                return redirect(
+                    "tickets:agent_ticket_detail",
+                    ticket_uuid=ticket.uuid
+                )
+
+            # Form validation failed
+            messages.error(
+                request,
+                "Please provide valid resolution notes."
+            )
+
+            return redirect(
+                "tickets:agent_ticket_detail",
+                ticket_uuid=ticket.uuid
+            )
+
+    except Ticket.DoesNotExist:
+        raise Http404("Ticket not found")

@@ -1,0 +1,547 @@
+
+{% extends "base/agent_base.html" %}
+{% load static %}
+
+{% block title %}ITResolve AI | My Assigned Tickets{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/agent-dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
+
+<style>
+.assigned-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.assigned-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.13), rgba(59, 130, 246, 0.05));
+    border: 1px solid rgba(99, 102, 241, 0.15);
+}
+
+.assigned-summary h2 {
+    font-size: 22px;
+    margin: 0 0 8px;
+}
+
+.assigned-summary p {
+    color: var(--text-secondary, #94a3b8);
+    font-size: 14px;
+    margin: 0;
+}
+
+.assigned-summary-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #a5b4fc;
+    background: rgba(99, 102, 241, 0.15);
+    flex-shrink: 0;
+}
+
+.assigned-count {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 18px;
+}
+
+.assigned-count strong {
+    font-size: 28px;
+}
+
+.assigned-count span {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.assigned-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    background: var(--card-bg, #151b2b);
+    border: 1px solid var(--border-color, rgba(148, 163, 184, 0.12));
+    border-radius: 14px;
+}
+
+.assigned-search {
+    flex: 1;
+    min-width: 220px;
+    position: relative;
+}
+
+.assigned-search input {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 0 14px 0 38px;
+    border-radius: 9px;
+    outline: none;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(148, 163, 184, 0.05);
+    color: inherit;
+    font-size: 13px;
+}
+
+.assigned-search i {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.assigned-filters select {
+    height: 42px;
+    min-width: 140px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: var(--card-bg, #151b2b);
+    color: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.assigned-filter-btn {
+    height: 42px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 9px;
+    background: #6366f1;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.assigned-filter-btn:hover {
+    background: #4f46e5;
+}
+
+.assigned-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.assigned-table-section {
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card-bg, #151b2b);
+    border: 1px solid var(--border-color, rgba(148, 163, 184, 0.12));
+}
+
+.assigned-table-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.assigned-table-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.assigned-table-header span {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.assigned-table-wrapper {
+    overflow-x: auto;
+}
+
+.assigned-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.assigned-table th {
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(148, 163, 184, 0.035);
+    white-space: nowrap;
+}
+
+.assigned-table td {
+    padding: 16px 18px;
+    border-top: 1px solid rgba(148, 163, 184, 0.08);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.assigned-table tbody tr:hover {
+    background: rgba(148, 163, 184, 0.035);
+}
+
+.assigned-ticket-title {
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 5px;
+}
+
+.assigned-ticket-id {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.assigned-reporter {
+    color: #cbd5e1;
+}
+
+.assigned-category {
+    color: #94a3b8;
+}
+
+.assigned-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.priority-low {
+    background: rgba(34, 197, 94, 0.1);
+    color: #4ade80;
+}
+
+.priority-medium {
+    background: rgba(234, 179, 8, 0.1);
+    color: #facc15;
+}
+
+.priority-high {
+    background: rgba(249, 115, 22, 0.1);
+    color: #fb923c;
+}
+
+.priority-critical {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+.status-open {
+    background: rgba(59, 130, 246, 0.1);
+    color: #60a5fa;
+}
+
+.status-in_progress {
+    background: rgba(168, 85, 247, 0.1);
+    color: #c084fc;
+}
+
+.status-resolved {
+    background: rgba(34, 197, 94, 0.1);
+    color: #4ade80;
+}
+
+.assigned-date {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.assigned-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: default;
+    opacity: 0.8;
+}
+
+.assigned-empty {
+    text-align: center;
+    padding: 60px 24px;
+}
+
+.assigned-empty i {
+    font-size: 36px;
+    color: #64748b;
+    margin-bottom: 16px;
+}
+
+.assigned-empty h3 {
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.assigned-empty p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.assigned-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 1;
+    transition: 0.2s ease;
+}
+
+.assigned-action:hover {
+    opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+    .assigned-summary {
+        padding: 18px;
+    }
+
+    .assigned-summary h2 {
+        font-size: 18px;
+    }
+
+    .assigned-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .assigned-search {
+        width: 100%;
+    }
+
+    .assigned-filters select {
+        width: 100%;
+    }
+
+    .assigned-filter-btn,
+    .assigned-reset-btn {
+        width: 100%;
+    }
+
+    .assigned-table-header {
+        padding: 16px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block page_heading %}My Assigned Tickets{% endblock %}
+{% block page_subtitle %}Track and manage IT support tickets assigned to you.{% endblock %}
+{% block assigned_tickets_active %}active{% endblock %}
+
+{% block content %}
+
+<div class="assigned-page">
+
+    <!-- Summary -->
+    <section class="assigned-summary">
+        <div>
+            <h2>Your Support Workload</h2>
+            <p>Manage, investigate and resolve the support tickets assigned to you.</p>
+
+            <div class="assigned-count">
+                <strong>{{ total_assigned }}</strong>
+                <span>Total tickets assigned to you</span>
+            </div>
+        </div>
+
+        <div class="assigned-summary-icon">
+            <i class="fas fa-clipboard-list"></i>
+        </div>
+    </section>
+
+    <!-- Search and filters -->
+    <form method="GET" class="assigned-filters">
+
+        <div class="assigned-search">
+            <i class="fas fa-search"></i>
+            <input
+                type="text"
+                name="search"
+                placeholder="Search tickets..."
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="OPEN" {% if selected_status == "OPEN" %}selected{% endif %}>
+                Open
+            </option>
+            <option value="IN_PROGRESS" {% if selected_status == "IN_PROGRESS" %}selected{% endif %}>
+                In Progress
+            </option>
+            <option value="RESOLVED" {% if selected_status == "RESOLVED" %}selected{% endif %}>
+                Resolved
+            </option>
+        </select>
+
+        <select name="priority">
+            <option value="">All Priorities</option>
+            <option value="LOW" {% if selected_priority == "LOW" %}selected{% endif %}>
+                Low
+            </option>
+            <option value="MEDIUM" {% if selected_priority == "MEDIUM" %}selected{% endif %}>
+                Medium
+            </option>
+            <option value="HIGH" {% if selected_priority == "HIGH" %}selected{% endif %}>
+                High
+            </option>
+            <option value="CRITICAL" {% if selected_priority == "CRITICAL" %}selected{% endif %}>
+                Critical
+            </option>
+        </select>
+
+        <button type="submit" class="assigned-filter-btn">
+            <i class="fas fa-filter"></i>
+            Filter
+        </button>
+
+        <a href="{% url 'tickets:my_assigned_tickets' %}" class="assigned-reset-btn">
+            Reset
+        </a>
+
+    </form>
+
+    <!-- Tickets table -->
+    <section class="assigned-table-section">
+
+        <div class="assigned-table-header">
+            <h3>Assigned Tickets</h3>
+            <span>{{ tickets|length }} result{{ tickets|length|pluralize }}</span>
+        </div>
+
+        <div class="assigned-table-wrapper">
+
+            {% if tickets %}
+
+            <table class="assigned-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Employee</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in tickets %}
+
+                    <tr>
+                        <td>
+                            <div class="assigned-ticket-title">
+                                {{ ticket.title }}
+                            </div>
+                            <div class="assigned-ticket-id">
+                                #{{ ticket.uuid|stringformat:"s"|slice:":8" }}
+                            </div>
+                        </td>
+
+                        <td class="assigned-reporter">
+                            {{ ticket.created_by.username }}
+                        </td>
+
+                        <td class="assigned-category">
+                            {{ ticket.category }}
+                        </td>
+
+                        <td>
+                            <span class="assigned-badge priority-{{ ticket.priority|lower }}">
+                                {{ ticket.get_priority_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="assigned-badge status-{{ ticket.status|lower }}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td class="assigned-date">
+                            {{ ticket.updated_at|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'tickets:agent_ticket_detail' ticket.uuid %}" class="assigned-action">
+                                <i class="fas fa-eye"></i>
+                                Details
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <div class="assigned-empty">
+                <i class="fas fa-clipboard-check"></i>
+                <h3>No assigned tickets found</h3>
+
+                {% if search_query or selected_status or selected_priority %}
+                    <p>No tickets match your current search or filters.</p>
+                {% else %}
+                    <p>Tickets you assign yourself from the Ticket Queue will appear here.</p>
+                {% endif %}
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

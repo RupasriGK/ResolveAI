@@ -1,236 +1,145 @@
 
-{% load static %}
+{% extends "base/agent_base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}ITResolve AI | Knowledge Documents{% endblock %}
 
-    <title>Knowledge Documents | ITResolve AI</title>
+{% block page_heading %}Knowledge Documents{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'css/employee-dashboard.css' %}">
-    <link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
-</head>
+{% block page_subtitle %}
+Manage documents used by the ITResolve AI knowledge system.
+{% endblock %}
 
-<body>
+{% block documents_active %}active{% endblock %}
 
-<div class="dashboard-container">
+{% block content %}
 
-    <!-- Mobile Menu -->
-    <button class="mobile-menu-btn"
-            id="mobileMenuBtn"
-            type="button"
-            aria-label="Open navigation"
-            aria-expanded="false"
-            aria-controls="appSidebar">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
+<section class="document-page">
 
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <!-- Page Heading -->
+    <div class="document-heading">
 
-    <!-- Sidebar -->
-    <aside class="sidebar" id="appSidebar">
-
-        <div class="sidebar-logo">
-            <div class="logo-icon">IT</div>
-
-            <div class="logo-text">
-                <h2>ITResolve</h2>
-                <span>AI SUPPORT</span>
-            </div>
+        <div>
+            <h2>Uploaded Documents</h2>
+            <p>
+                Upload and manage PDF, DOCX and TXT knowledge documents.
+            </p>
         </div>
 
-        <button class="sidebar-close-btn"
-                id="sidebarCloseBtn"
-                type="button"
-                aria-label="Close navigation">
-            &times;
-        </button>
+        <a href="{% url 'knowledge:upload_document' %}"
+           class="upload-document-btn">
+            <span>＋</span>
+            Upload Document
+        </a>
 
-        <nav class="sidebar-navigation">
+    </div>
 
-            <p class="menu-heading">MAIN MENU</p>
+    <!-- Document Information -->
+    <div class="document-info-card">
 
-            <a href="{% url 'knowledge:category_list' %}" class="nav-link">
-                <span class="nav-icon">▣</span>
-                <span>Categories</span>
-            </a>
+        <div class="document-info-icon">✧</div>
 
-            <a href="{% url 'knowledge:article_list' %}" class="nav-link">
-                <span class="nav-icon">▤</span>
-                <span>Knowledge Articles</span>
-            </a>
+        <div>
+            <h3>AI Knowledge Processing</h3>
+            <p>
+                Uploaded documents will be processed into searchable
+                knowledge for the AI assistant. Only successfully
+                processed and approved content should be used for retrieval.
+            </p>
+        </div>
 
-            <a href="{% url 'knowledge:document_list' %}" class="nav-link active">
-                <span class="nav-icon">▧</span>
-                <span>Documents</span>
-            </a>
+    </div>
 
-            <p class="menu-heading support-heading">ACCOUNT</p>
+    <!-- Document Table -->
+    <div class="document-table-container">
 
-            <a href="{% url 'logout' %}" class="nav-link">
-                <span class="nav-icon">↪</span>
-                <span>Logout</span>
-            </a>
+        <table class="document-table">
 
-        </nav>
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th>Uploaded By</th>
+                    <th>Processing Status</th>
+                    <th>Uploaded Date</th>
+                    <th>Processed Date</th>
+                </tr>
+            </thead>
 
-    </aside>
+            <tbody>
 
-    <!-- Main Content -->
-    <main class="main-content">
+                {% for document in documents %}
 
-        <header class="dashboard-header">
+                    <tr>
 
-            <div class="header-title">
-                <h1>Knowledge Documents</h1>
-                <p>Manage documents used by the ITResolve AI knowledge system.</p>
-            </div>
+                        <td>
+                            <div class="document-name-cell">
 
-            <div class="header-actions">
-                <div class="header-profile">
-                    <div class="profile-avatar">
-                        {{ request.user.username|first|upper }}
-                    </div>
+                                <div class="document-file-icon">▤</div>
 
-                    <div class="profile-details">
-                        <h4>{{ request.user.username }}</h4>
-                        <span>{{ request.user.get_role_display }}</span>
-                    </div>
-                </div>
-            </div>
-
-        </header>
-
-        <section class="document-page">
-
-            <!-- Page Heading -->
-            <div class="document-heading">
-
-                <div>
-                    <h2>Uploaded Documents</h2>
-                    <p>
-                        Upload and manage PDF, DOCX and TXT knowledge documents.
-                    </p>
-                </div>
-
-                <a href="{% url 'knowledge:upload_document' %}"
-                   class="upload-document-btn">
-                    <span>＋</span>
-                    Upload Document
-                </a>
-
-            </div>
-
-            <!-- Document Information -->
-            <div class="document-info-card">
-
-                <div class="document-info-icon">✧</div>
-
-                <div>
-                    <h3>AI Knowledge Processing</h3>
-                    <p>
-                        Uploaded documents will be processed into searchable
-                        knowledge for the AI assistant. Only successfully
-                        processed and approved content should be used for retrieval.
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- Document Table -->
-            <div class="document-table-container">
-
-                <table class="document-table">
-
-                    <thead>
-                        <tr>
-                            <th>Document</th>
-                            <th>Uploaded By</th>
-                            <th>Processing Status</th>
-                            <th>Uploaded Date</th>
-                            <th>Processed Date</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for document in documents %}
-
-                        <tr>
-
-                            <td>
-                                <div class="document-name-cell">
-
-                                    <div class="document-file-icon">▤</div>
-
-                                    <div>
-                                        <strong>{{ document.title }}</strong>
-                                        <small>
-                                            {{ document.file.name|default:"File unavailable" }}
-                                        </small>
-                                    </div>
-
+                                <div>
+                                    <strong>{{ document.title }}</strong>
+                                    <small>
+                                        {{ document.file.name|default:"File unavailable" }}
+                                    </small>
                                 </div>
-                            </td>
 
-                            <td>
-                                {{ document.uploaded_by.username|default:"Unknown" }}
-                            </td>
+                            </div>
+                        </td>
 
-                            <td>
-                                <span class="document-status status-{{ document.processing_status|lower }}">
-                                    {{ document.get_processing_status_display }}
+                        <td>
+                            {{ document.uploaded_by.username|default:"Unknown" }}
+                        </td>
+
+                        <td>
+                            <span class="document-status status-{{ document.processing_status|lower }}">
+                                {{ document.get_processing_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ document.uploaded_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                        <td>
+                            {% if document.processed_at %}
+                                {{ document.processed_at|date:"d M Y, h:i A" }}
+                            {% else %}
+                                <span class="document-not-processed">
+                                    Not processed
                                 </span>
-                            </td>
+                            {% endif %}
+                        </td>
 
-                            <td>
-                                {{ document.uploaded_at|date:"d M Y, h:i A" }}
-                            </td>
+                    </tr>
 
-                            <td>
-                                {% if document.processed_at %}
-                                    {{ document.processed_at|date:"d M Y, h:i A" }}
-                                {% else %}
-                                    <span class="document-not-processed">Not processed</span>
-                                {% endif %}
-                            </td>
+                {% empty %}
 
-                        </tr>
+                    <tr>
+                        <td colspan="5" class="empty-documents">
 
-                        {% empty %}
+                            <div class="empty-document-icon">▧</div>
 
-                        <tr>
-                            <td colspan="5" class="empty-documents">
-                                <div class="empty-document-icon">▧</div>
-                                <h3>No documents uploaded yet</h3>
-                                <p>Upload your first knowledge document to get started.</p>
+                            <h3>No documents uploaded yet</h3>
 
-                                <a href="{% url 'knowledge:upload_document' %}"
-                                   class="upload-document-btn">
-                                    Upload First Document
-                                </a>
-                            </td>
-                        </tr>
+                            <p>
+                                Upload your first knowledge document to get started.
+                            </p>
 
-                        {% endfor %}
+                            <a href="{% url 'knowledge:upload_document' %}"
+                               class="upload-document-btn">
+                                Upload First Document
+                            </a>
 
-                    </tbody>
+                        </td>
+                    </tr>
 
-                </table>
+                {% endfor %}
 
-            </div>
+            </tbody>
 
-        </section>
+        </table>
 
-    </main>
+    </div>
 
-</div>
+</section>
 
-<script src="{% static 'js/sidebar.js' %}"></script>
-
-</body>
-</html>
+{% endblock %}

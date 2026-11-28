@@ -10,4 +10,6 @@ urlpatterns = [
     path("", lambda request: redirect("login")),
 
     path("knowledge/", include("knowledge.urls")),
+
+    path("tickets/", include("tickets.urls")),
 ]

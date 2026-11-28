@@ -39,4 +39,11 @@ urlpatterns = [
         ticket_views.escalate_conversation,
         name="escalate_conversation"
     ),
+
+    # IT Agent Dashboard
+    path(
+        "agent/",
+        views.agent_dashboard,
+        name="agent_dashboard"
+    ),
 ]

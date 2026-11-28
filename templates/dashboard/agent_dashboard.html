@@ -1,0 +1,231 @@
+
+{% extends "base/agent_base.html" %}
+{% load static %}
+
+{% block title %}ITResolve AI | Agent Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/agent-dashboard.css' %}">
+{% endblock %}
+
+{% block page_heading %}Agent Dashboard{% endblock %}
+
+{% block page_subtitle %}
+Manage support requests and resolve employee IT issues.
+{% endblock %}
+
+{% block dashboard_active %}active{% endblock %}
+
+{% block content %}
+
+<!-- Welcome -->
+<section class="welcome-card">
+    <div>
+        <span class="welcome-label">SUPPORT WORKSPACE</span>
+        <h2>Welcome back, {{ username }} 👋</h2>
+        <p>Here's an overview of your support workload.</p>
+    </div>
+
+    <div class="welcome-icon">
+        <i class="fa-solid fa-headset"></i>
+    </div>
+</section>
+
+<!-- Statistics -->
+<section class="statistics-grid">
+
+    <div class="stat-card total">
+        <div class="stat-icon">
+            <i class="fa-solid fa-ticket"></i>
+        </div>
+        <div class="stat-info">
+            <p>Total Assigned</p>
+            <h3>{{ total_assigned_tickets }}</h3>
+        </div>
+    </div>
+
+    <div class="stat-card open">
+        <div class="stat-icon">
+            <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <div class="stat-info">
+            <p>Open Tickets</p>
+            <h3>{{ assigned_open_tickets }}</h3>
+        </div>
+    </div>
+
+    <div class="stat-card progress">
+        <div class="stat-icon">
+            <i class="fa-solid fa-clock"></i>
+        </div>
+        <div class="stat-info">
+            <p>In Progress</p>
+            <h3>{{ assigned_in_progress_tickets }}</h3>
+        </div>
+    </div>
+
+    <div class="stat-card resolved">
+        <div class="stat-icon">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="stat-info">
+            <p>Resolved</p>
+            <h3>{{ assigned_resolved_tickets }}</h3>
+        </div>
+    </div>
+
+</section>
+
+<!-- Unassigned Queue -->
+<section class="queue-highlight">
+
+    <div class="queue-icon">
+        <i class="fa-solid fa-inbox"></i>
+    </div>
+
+    <div class="queue-content">
+        <h3>Unassigned Tickets</h3>
+        <p>Support requests waiting for an IT agent.</p>
+    </div>
+
+    <div class="queue-count">
+        {{ unassigned_tickets_count }}
+    </div>
+
+</section>
+
+<!-- Recent Assigned Tickets -->
+<section class="tickets-section">
+
+    <div class="section-header">
+        <div>
+            <h2>My Recent Tickets</h2>
+            <p>Recently assigned support requests</p>
+        </div>
+
+        <a href="{% url 'tickets:agent_ticket_queue' %}" class="view-all">
+            View All <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="tickets-table-wrapper">
+
+        <table class="tickets-table">
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Employee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for ticket in recent_assigned_tickets %}
+                <tr>
+                    <td>
+                        <strong>{{ ticket.title }}</strong>
+                        <small>#{{ ticket.uuid }}</small>
+                    </td>
+
+                    <td>{{ ticket.created_by.username }}</td>
+
+                    <td>
+                        <span class="priority-badge {{ ticket.priority|lower }}">
+                            {{ ticket.get_priority_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge {{ ticket.status|lower }}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>{{ ticket.updated_at|date:"M d, Y" }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-table">
+                        <i class="fa-solid fa-ticket"></i>
+                        <p>No tickets assigned to you yet.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+<!-- Recent Unassigned Tickets -->
+<section class="tickets-section">
+
+    <div class="section-header">
+        <div>
+            <h2>Waiting for Assignment</h2>
+            <p>Tickets available for the IT support team</p>
+        </div>
+    </div>
+
+    <div class="tickets-table-wrapper">
+
+        <table class="tickets-table">
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Employee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for ticket in recent_unassigned_tickets %}
+                <tr>
+                    <td>
+                        <strong>{{ ticket.title }}</strong>
+                        <small>#{{ ticket.uuid }}</small>
+                    </td>
+
+                    <td>{{ ticket.created_by.username }}</td>
+
+                    <td>
+                        <span class="priority-badge {{ ticket.priority|lower }}">
+                            {{ ticket.get_priority_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge {{ ticket.status|lower }}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>{{ ticket.created_at|date:"M d, Y" }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-table">
+                        <i class="fa-solid fa-inbox"></i>
+                        <p>No unassigned tickets currently.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

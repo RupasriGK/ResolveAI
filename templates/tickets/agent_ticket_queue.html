@@ -1,0 +1,527 @@
+
+{% extends "base/agent_base.html" %}
+{% load static %}
+
+{% block title %}Ticket Queue | ITResolve AI{% endblock %}
+
+{% block page_heading %}Ticket Queue{% endblock %}
+{% block page_subtitle %}Review and manage unassigned support requests{% endblock %}
+
+{% block ticket_queue_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .queue-page {
+        padding-bottom: 24px;
+    }
+
+    .queue-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        background: rgba(99, 102, 241, 0.08);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+    }
+
+    .queue-summary-info h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        color: #e5e7eb;
+    }
+
+    .queue-summary-info p {
+        margin: 0;
+        font-size: 13px;
+        color: #9ca3af;
+    }
+
+    .queue-summary-count {
+        font-size: 32px;
+        font-weight: 700;
+        color: #818cf8;
+        min-width: 60px;
+        text-align: center;
+    }
+
+    .queue-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .queue-search {
+        flex: 1;
+        min-width: 220px;
+        position: relative;
+    }
+
+    .queue-search input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px 12px 40px;
+        border: 1px solid #2a344b;
+        border-radius: 10px;
+        background: #111827;
+        color: #e5e7eb;
+        outline: none;
+        font-size: 13px;
+    }
+
+    .queue-search input:focus,
+    .queue-filter select:focus {
+        border-color: #6366f1;
+    }
+
+    .queue-search i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+    }
+
+    .queue-filter select {
+        min-width: 145px;
+        padding: 12px;
+        border: 1px solid #2a344b;
+        border-radius: 10px;
+        background: #111827;
+        color: #d1d5db;
+        outline: none;
+        font-size: 13px;
+    }
+
+    .queue-filter button {
+        padding: 12px 18px;
+        border: none;
+        border-radius: 10px;
+        background: #6366f1;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .queue-filter button:hover {
+        background: #4f46e5;
+    }
+
+    .queue-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 14px;
+        border: 1px solid #2a344b;
+        border-radius: 10px;
+        color: #9ca3af;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .queue-reset:hover {
+        background: #1f2937;
+        color: #e5e7eb;
+    }
+
+    .queue-table-card {
+        background: #111827;
+        border: 1px solid #253047;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .queue-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 22px;
+        border-bottom: 1px solid #253047;
+    }
+
+    .queue-table-header h3 {
+        margin: 0;
+        color: #e5e7eb;
+        font-size: 16px;
+    }
+
+    .queue-table-header span {
+        color: #9ca3af;
+        font-size: 12px;
+    }
+
+    .queue-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .queue-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .queue-table th {
+        text-align: left;
+        padding: 14px 18px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: #151e30;
+        white-space: nowrap;
+    }
+
+    .queue-table td {
+        padding: 16px 18px;
+        border-top: 1px solid #202b40;
+        color: #cbd5e1;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .queue-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.025);
+    }
+
+    .queue-ticket-title {
+        color: #e5e7eb;
+        font-weight: 600;
+        margin-bottom: 5px;
+        max-width: 280px;
+    }
+
+    .queue-ticket-description {
+        color: #94a3b8;
+        font-size: 12px;
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .queue-reporter {
+        color: #e5e7eb;
+        font-weight: 500;
+    }
+
+    .queue-category {
+        color: #a5b4fc;
+        font-size: 12px;
+    }
+
+    .queue-date {
+        color: #94a3b8;
+        white-space: nowrap;
+    }
+
+    .queue-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .priority-low {
+        background: rgba(34, 197, 94, 0.12);
+        color: #4ade80;
+    }
+
+    .priority-medium {
+        background: rgba(234, 179, 8, 0.12);
+        color: #facc15;
+    }
+
+    .priority-high {
+        background: rgba(249, 115, 22, 0.12);
+        color: #fb923c;
+    }
+
+    .priority-critical {
+        background: rgba(239, 68, 68, 0.12);
+        color: #f87171;
+    }
+
+    .status-open {
+        background: rgba(59, 130, 246, 0.12);
+        color: #60a5fa;
+    }
+
+    .status-in-progress {
+        background: rgba(168, 85, 247, 0.12);
+        color: #c084fc;
+    }
+
+    .queue-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+    .queue-view-btn:hover {
+        background: rgba(99, 102, 241, 0.25);
+    }
+
+    .queue-view-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .queue-empty {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .queue-empty-icon {
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: rgba(34, 197, 94, 0.1);
+        color: #4ade80;
+        font-size: 22px;
+    }
+
+    .queue-empty h3 {
+        margin: 0 0 8px;
+        color: #e5e7eb;
+        font-size: 16px;
+    }
+
+    .queue-empty p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+        .queue-summary {
+            padding: 18px;
+        }
+
+        .queue-summary-count {
+            font-size: 26px;
+        }
+
+        .queue-toolbar {
+            align-items: stretch;
+        }
+
+        .queue-search {
+            flex-basis: 100%;
+        }
+
+        .queue-filter {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .queue-filter select {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .queue-filter button {
+            flex: 1;
+        }
+
+        .queue-table-header {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="queue-page">
+
+    <!-- Queue Summary -->
+    <div class="queue-summary">
+        <div class="queue-summary-info">
+            <h3>Tickets Waiting for Support</h3>
+            <p>Unassigned active tickets waiting to be handled by an IT agent.</p>
+        </div>
+
+        <div class="queue-summary-count">
+            {{ total_unassigned }}
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <form method="GET" class="queue-toolbar">
+
+        <div class="queue-search">
+            <i class="fas fa-search"></i>
+            <input
+                type="text"
+                name="search"
+                placeholder="Search tickets, descriptions, category or reporter..."
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <div class="queue-filter">
+            <select name="status">
+                <option value="">All Active Statuses</option>
+                <option value="OPEN" {% if selected_status == "OPEN" %}selected{% endif %}>
+                    Open
+                </option>
+                <option value="IN_PROGRESS" {% if selected_status == "IN_PROGRESS" %}selected{% endif %}>
+                    In Progress
+                </option>
+            </select>
+
+            <select name="priority">
+                <option value="">All Priorities</option>
+                <option value="LOW" {% if selected_priority == "LOW" %}selected{% endif %}>
+                    Low
+                </option>
+                <option value="MEDIUM" {% if selected_priority == "MEDIUM" %}selected{% endif %}>
+                    Medium
+                </option>
+                <option value="HIGH" {% if selected_priority == "HIGH" %}selected{% endif %}>
+                    High
+                </option>
+                <option value="CRITICAL" {% if selected_priority == "CRITICAL" %}selected{% endif %}>
+                    Critical
+                </option>
+            </select>
+
+            <button type="submit">
+                <i class="fas fa-filter"></i> Filter
+            </button>
+
+            <a href="{% url 'tickets:agent_ticket_queue' %}" class="queue-reset">
+                Reset
+            </a>
+        </div>
+
+    </form>
+
+    <!-- Tickets Table -->
+    <div class="queue-table-card">
+
+        <div class="queue-table-header">
+            <h3>Unassigned Tickets</h3>
+            <span>{{ tickets|length }} ticket{{ tickets|length|pluralize }}</span>
+        </div>
+
+        {% if tickets %}
+            <div class="queue-table-wrapper">
+                <table class="queue-table">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Category</th>
+                            <th>Reported By</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for ticket in tickets %}
+                            <tr>
+                                <td>
+                                    <div class="queue-ticket-title">
+                                        {{ ticket.title }}
+                                    </div>
+                                    <div class="queue-ticket-description">
+                                        {{ ticket.description|truncatechars:90 }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="queue-category">
+                                        {{ ticket.category }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="queue-reporter">
+                                        {{ ticket.created_by.username }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="queue-badge priority-{{ ticket.priority|lower }}">
+                                        {{ ticket.get_priority_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="queue-badge status-{{ ticket.status|lower }}">
+                                        {{ ticket.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="queue-date">
+                                        {{ ticket.created_at|date:"M d, Y" }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <form method="POST"
+                                        action="{% url 'tickets:assign_ticket_to_self' ticket.uuid %}">
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="queue-view-btn">
+                                            <i class="fas fa-hand-paper"></i>
+                                            Assign to Me
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="queue-empty">
+                <div class="queue-empty-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h3>No Unassigned Tickets</h3>
+                <p>
+                    {% if search_query or selected_status or selected_priority %}
+                        No tickets match your current filters. Try adjusting your search.
+                    {% else %}
+                        All active tickets have been assigned. You're all caught up!
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

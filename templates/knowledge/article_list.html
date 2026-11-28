@@ -1,233 +1,139 @@
 
-{% load static %}
+{% extends "base/agent_base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Knowledge Articles | ITResolve AI</title>
+{% block title %}ITResolve AI | Knowledge Articles{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'css/employee-dashboard.css' %}">
-    <link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
-</head>
-<body>
+{% block page_heading %}Knowledge Articles{% endblock %}
 
-<div class="dashboard-container">
+{% block page_subtitle %}
+Manage IT troubleshooting knowledge and solutions.
+{% endblock %}
 
-    <button class="mobile-menu-btn"
-            id="mobileMenuBtn"
-            type="button"
-            aria-label="Open navigation"
-            aria-expanded="false"
-            aria-controls="appSidebar">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
+{% block articles_active %}active{% endblock %}
 
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+{% block content %}
 
-    <aside class="sidebar" id="appSidebar">
+<section class="knowledge-page">
 
-        <div class="sidebar-logo">
-            <div class="logo-icon">IT</div>
-            <div class="logo-text">
-                <h2>ITResolve</h2>
-                <span>AI SUPPORT</span>
-            </div>
+    <!-- Page Heading -->
+    <div class="knowledge-heading">
+        <div>
+            <h2>All Articles</h2>
+            <p>Search, manage and publish troubleshooting guides.</p>
         </div>
 
-        <button class="sidebar-close-btn"
-                id="sidebarCloseBtn"
-                type="button"
-                aria-label="Close navigation">
-            &times;
+        <a href="{% url 'knowledge:create_article' %}"
+           class="create-ticket-btn">
+            + Create Article
+        </a>
+    </div>
+
+    <!-- Search and Filters -->
+    <form method="GET" class="knowledge-filter-form">
+
+        <input
+            type="text"
+            name="search"
+            value="{{ search_query }}"
+            placeholder="Search articles by title..."
+            class="form-control"
+        >
+
+        <select name="status" class="form-control">
+            <option value="">All Statuses</option>
+
+            {% for value, label in status_choices %}
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="filter-btn">
+            Search
         </button>
 
-        <nav class="sidebar-navigation">
+        <a href="{% url 'knowledge:article_list' %}"
+           class="reset-filter-btn">
+            Reset
+        </a>
 
-            <p class="menu-heading">MAIN MENU</p>
+    </form>
 
-            <a href="#" class="nav-link">
-                <span class="nav-icon">▦</span>
-                <span>Dashboard</span>
-            </a>
+    <!-- Articles Table -->
+    <div class="knowledge-table-container">
 
-            <a href="{% url 'knowledge:category_list' %}" class="nav-link">
-                <span class="nav-icon">▣</span>
-                <span>Categories</span>
-            </a>
+        <table class="knowledge-table">
 
-            <a href="{% url 'knowledge:article_list' %}" class="nav-link active">
-                <span class="nav-icon">▤</span>
-                <span>Knowledge Articles</span>
-            </a>
+            <thead>
+                <tr>
+                    <th>Article</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Created By</th>
+                    <th>Last Updated</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
 
-            <a href="{% url 'knowledge:document_list' %}" class="nav-link">
-                <span class="nav-icon">▧</span>
-                <span>Documents</span>
-            </a>
+            <tbody>
 
-            <p class="menu-heading support-heading">ACCOUNT</p>
+                {% for article in articles %}
 
-            <form method="POST" action="{% url 'logout' %}">
-                {% csrf_token %}
+                    <tr>
+                        <td>
+                            <div class="article-title-cell">
+                                <strong>{{ article.title }}</strong>
+                                <small>
+                                    {{ article.summary|default:"No summary available"|truncatechars:70 }}
+                                </small>
+                            </div>
+                        </td>
 
-                <button type="submit" class="nav-link logout-link">
-                    <span class="nav-icon">↪</span>
-                    <span>Logout</span>
-                </button>
-            </form>
+                        <td>{{ article.category.name }}</td>
 
-        </nav>
+                        <td>
+                            <span class="article-status status-{{ article.status|lower }}">
+                                {{ article.get_status_display }}
+                            </span>
+                        </td>
 
-    </aside>
+                        <td>
+                            {{ article.created_by.username|default:"Unknown" }}
+                        </td>
 
-    <main class="main-content">
+                        <td>
+                            {{ article.updated_at|date:"d M Y" }}
+                        </td>
 
-        <header class="dashboard-header">
+                        <td>
+                            <a href="{% url 'knowledge:edit_article' article.id %}"
+                               class="edit-article-btn">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
 
-            <div class="header-title">
-                <h1>Knowledge Articles</h1>
-                <p>Manage IT troubleshooting knowledge and solutions.</p>
-            </div>
+                {% empty %}
 
-            <div class="header-actions">
-                <div class="header-profile">
-                    <div class="profile-avatar">
-                        {{ request.user.username|first|upper }}
-                    </div>
-                    <div class="profile-details">
-                        <h4>{{ request.user.username }}</h4>
-                        <span>{{ request.user.get_role_display }}</span>
-                    </div>
-                </div>
-            </div>
+                    <tr>
+                        <td colspan="6" class="empty-articles">
+                            <div>
+                                <h3>No knowledge articles found</h3>
+                                <p>Create your first troubleshooting article.</p>
+                            </div>
+                        </td>
+                    </tr>
 
-        </header>
+                {% endfor %}
 
-        <section class="knowledge-page">
+            </tbody>
 
-            <div class="knowledge-heading">
-                <div>
-                    <h2>All Articles</h2>
-                    <p>Search, manage and publish troubleshooting guides.</p>
-                </div>
+        </table>
 
-                <a href="{% url 'knowledge:create_article' %}"
-                   class="create-ticket-btn">
-                    + Create Article
-                </a>
-            </div>
+    </div>
 
-            <form method="GET" class="knowledge-filter-form">
+</section>
 
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ search_query }}"
-                    placeholder="Search articles by title..."
-                    class="form-control"
-                >
-
-                <select name="status" class="form-control">
-                    <option value="">All Statuses</option>
-
-                    {% for value, label in status_choices %}
-                        <option value="{{ value }}"
-                            {% if selected_status == value %}selected{% endif %}>
-                            {{ label }}
-                        </option>
-                    {% endfor %}
-                </select>
-
-                <button type="submit" class="filter-btn">
-                    Search
-                </button>
-
-                <a href="{% url 'knowledge:article_list' %}"
-                   class="reset-filter-btn">
-                    Reset
-                </a>
-
-            </form>
-
-            <div class="knowledge-table-container">
-
-                <table class="knowledge-table">
-
-                    <thead>
-                        <tr>
-                            <th>Article</th>
-                            <th>Category</th>
-                            <th>Status</th>
-                            <th>Created By</th>
-                            <th>Last Updated</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for article in articles %}
-
-                        <tr>
-                            <td>
-                                <div class="article-title-cell">
-                                    <strong>{{ article.title }}</strong>
-                                    <small>{{ article.summary|default:"No summary available"|truncatechars:70 }}</small>
-                                </div>
-                            </td>
-
-                            <td>{{ article.category.name }}</td>
-
-                            <td>
-                                <span class="article-status status-{{ article.status|lower }}">
-                                    {{ article.get_status_display }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {{ article.created_by.username|default:"Unknown" }}
-                            </td>
-
-                            <td>{{ article.updated_at|date:"d M Y" }}</td>
-
-                            <td>
-                                <a href="{% url 'knowledge:edit_article' article.id %}"
-                                   class="edit-article-btn">
-                                    Edit
-                                </a>
-                            </td>
-                        </tr>
-
-                        {% empty %}
-
-                        <tr>
-                            <td colspan="6" class="empty-articles">
-                                <div>
-                                    <h3>No knowledge articles found</h3>
-                                    <p>Create your first troubleshooting article.</p>
-                                </div>
-                            </td>
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-    </main>
-
-</div>
-
-<script src="{% static 'js/sidebar.js' %}"></script>
-
-</body>
-</html>
+{% endblock %}

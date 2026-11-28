@@ -1,221 +1,131 @@
 
-{% load static %}
+{% extends "base/agent_base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}ITResolve AI | Knowledge Categories{% endblock %}
 
-    <title>ITResolve AI | Knowledge Categories</title>
+{% block page_heading %}Knowledge Categories{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'css/employee-dashboard.css' %}">
-    <link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
-</head>
+{% block page_subtitle %}
+Organize and manage your IT knowledge resources.
+{% endblock %}
 
-<body>
+{% block categories_active %}active{% endblock %}
 
-<div class="dashboard-container">
+{% block content %}
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+<section class="knowledge-content">
 
-        <div class="sidebar-logo">
-            <div class="logo-icon">IT</div>
-            <div class="logo-text">
-                <h2>ITResolve</h2>
-                <span>AI SUPPORT</span>
-            </div>
+    <!-- Page Heading -->
+    <div class="knowledge-heading">
+
+        <div>
+            <span class="welcome-label">KNOWLEDGE MANAGEMENT</span>
+            <h2>Manage Categories</h2>
+            <p>
+                Organize troubleshooting guides and IT documentation
+                into meaningful categories.
+            </p>
         </div>
 
-        <nav class="sidebar-navigation">
+        <a href="{% url 'knowledge:create_category' %}"
+           class="create-ticket-btn">
+            <span>＋</span>
+            Add Category
+        </a>
 
-            <p class="menu-heading">SUPPORT WORKSPACE</p>
+    </div>
 
-            <a href="#" class="nav-link">
-                <span class="nav-icon">▦</span>
-                <span>Dashboard</span>
-            </a>
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="knowledge-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
 
-            <a href="{% url 'knowledge:category_list' %}" class="nav-link active">
-                <span class="nav-icon">▣</span>
-                <span>Categories</span>
-            </a>
+    <!-- Category Table -->
+    <div class="knowledge-table-card">
 
-            <a href="{% url 'knowledge:article_list' %}" class="nav-link">
-                <span class="nav-icon">▤</span>
-                <span>Knowledge Articles</span>
-            </a>
+        <div class="knowledge-table-header">
+            <div>
+                <h3>All Categories</h3>
+                <p>Manage your knowledge classification.</p>
+            </div>
 
-            <a href="{% url 'knowledge:document_list' %}" class="nav-link">
-                <span class="nav-icon">▧</span>
-                <span>Documents</span>
-            </a>
-
-            <p class="menu-heading support-heading">ACCOUNT</p>
-
-            <a href="#" class="nav-link">
-                <span class="nav-icon">◉</span>
-                <span>My Profile</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <form method="POST" action="{% url 'logout' %}">
-                {% csrf_token %}
-
-                <button type="submit" class="logout-link">
-                    <span class="nav-icon">↪</span>
-                    <span>Logout</span>
-                </button>
-            </form>
+            <span class="knowledge-count">
+                {{ categories.count }} Categories
+            </span>
         </div>
 
-    </aside>
+        <div class="knowledge-table-wrapper">
 
-    <!-- Main Content -->
-    <main class="main-content">
+            <table class="knowledge-table">
 
-        <header class="dashboard-header">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Description</th>
+                        <th>Created Date</th>
+                        <th>Articles</th>
+                    </tr>
+                </thead>
 
-            <div class="header-title">
-                <h1>Knowledge Categories</h1>
-                <p>Organize and manage your IT knowledge resources.</p>
-            </div>
+                <tbody>
 
-            <div class="header-actions">
-                <div class="header-profile">
-                    <div class="profile-avatar">
-                        {{ request.user.username|first|upper }}
-                    </div>
+                    {% for category in categories %}
 
-                    <div class="profile-details">
-                        <h4>{{ request.user.username }}</h4>
-                        <span>{{ request.user.get_role_display }}</span>
-                    </div>
-                </div>
-            </div>
+                        <tr>
+                            <td>
+                                <div class="category-name">
+                                    <span class="category-icon">▣</span>
+                                    <strong>{{ category.name }}</strong>
+                                </div>
+                            </td>
 
-        </header>
+                            <td>
+                                {{ category.description|default:"No description"|truncatechars:65 }}
+                            </td>
 
-        <section class="knowledge-content">
+                            <td>
+                                {{ category.created_at|date:"d M Y" }}
+                            </td>
 
-            <!-- Page Heading -->
-            <div class="knowledge-heading">
+                            <td>
+                                <span class="knowledge-count">
+                                    {{ category.articles.count }}
+                                </span>
+                            </td>
+                        </tr>
 
-                <div>
-                    <span class="welcome-label">KNOWLEDGE MANAGEMENT</span>
-                    <h2>Manage Categories</h2>
-                    <p>
-                        Organize troubleshooting guides and IT documentation
-                        into meaningful categories.
-                    </p>
-                </div>
+                    {% empty %}
 
-                <a href="{% url 'knowledge:create_category' %}"
-                   class="create-ticket-btn">
-                    <span>＋</span>
-                    Add Category
-                </a>
+                        <tr>
+                            <td colspan="4" class="knowledge-empty">
+                                <div class="empty-icon">▤</div>
+                                <h3>No categories created yet</h3>
+                                <p>
+                                    Create your first category to organize
+                                    IT troubleshooting knowledge.
+                                </p>
 
-            </div>
+                                <a href="{% url 'knowledge:create_category' %}"
+                                   class="create-ticket-btn">
+                                    ＋ Create First Category
+                                </a>
+                            </td>
+                        </tr>
 
-            <!-- Messages -->
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="knowledge-message {{ message.tags }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
+                    {% endfor %}
 
-            <!-- Category Table -->
-            <div class="knowledge-table-card">
+                </tbody>
 
-                <div class="knowledge-table-header">
-                    <div>
-                        <h3>All Categories</h3>
-                        <p>Manage your knowledge classification.</p>
-                    </div>
+            </table>
 
-                    <span class="knowledge-count">
-                        {{ categories.count }} Categories
-                    </span>
-                </div>
+        </div>
 
-                <div class="knowledge-table-wrapper">
+    </div>
 
-                    <table class="knowledge-table">
+</section>
 
-                        <thead>
-                            <tr>
-                                <th>Category Name</th>
-                                <th>Description</th>
-                                <th>Created Date</th>
-                                <th>Articles</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {% for category in categories %}
-
-                                <tr>
-                                    <td>
-                                        <div class="category-name">
-                                            <span class="category-icon">▣</span>
-                                            <strong>{{ category.name }}</strong>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        {{ category.description|default:"No description"|truncatechars:65 }}
-                                    </td>
-
-                                    <td>
-                                        {{ category.created_at|date:"d M Y" }}
-                                    </td>
-
-                                    <td>
-                                        <span class="knowledge-count">
-                                            {{ category.articles.count }}
-                                        </span>
-                                    </td>
-                                </tr>
-
-                            {% empty %}
-
-                                <tr>
-                                    <td colspan="4" class="knowledge-empty">
-                                        <div class="empty-icon">▤</div>
-                                        <h3>No categories created yet</h3>
-                                        <p>
-                                            Create your first category to organize
-                                            IT troubleshooting knowledge.
-                                        </p>
-                                        <a href="{% url 'knowledge:create_category' %}"
-                                           class="create-ticket-btn">
-                                            ＋ Create First Category
-                                        </a>
-                                    </td>
-                                </tr>
-
-                            {% endfor %}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
-
-</div>
-
-</body>
-</html>
+{% endblock %}

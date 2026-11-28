@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -13,7 +12,8 @@
           href="{% static 'css/employee-dashboard.css' %}">
 
     <link rel="stylesheet"
-      href="{% static 'css/ticket-detail.css' %}">
+          href="{% static 'css/ticket-detail.css' %}">
+
 </head>
 
 <body>
@@ -180,7 +180,6 @@
 
 
             <!-- Description -->
-            
             <div class="ticket-description-card">
 
                 <h3>Issue Description</h3>
@@ -188,6 +187,140 @@
                 <div class="ticket-description">
                     {{ ticket.description|linebreaksbr }}
                 </div>
+
+            </div>
+
+
+            <!-- Ticket Communication -->
+            <div class="ticket-communication-card">
+
+                <div class="ticket-communication-title">
+
+                    <div class="ticket-communication-icon">
+                        <span>💬</span>
+                    </div>
+
+                    <div>
+                        <h3>Ticket Communication</h3>
+                        <p>Messages between you and the IT support team</p>
+                    </div>
+
+                </div>
+                
+                <!-- Communication History -->
+                {% if ticket_messages %}
+
+                    <div class="ticket-communication-messages">
+
+                        {% for message in ticket_messages %}
+
+                            {% if message.sender == ticket.created_by %}
+
+                                <!-- Employee Message -->
+                                <div class="ticket-communication-message employee">
+
+                                    <div class="ticket-communication-message-header">
+
+                                        <div class="ticket-communication-sender employee">
+                                            <span>👤</span>
+                                            {{ message.sender.username }}
+                                            <span>(You)</span>
+                                        </div>
+
+                                        <div class="ticket-communication-time">
+                                            {{ message.created_at|date:"d M Y, h:i A" }}
+                                        </div>
+
+                                    </div>
+
+                                    <div class="ticket-communication-message-content">
+                                        {{ message.message }}
+                                    </div>
+
+                                </div>
+
+                            {% else %}
+
+                                <!-- IT Support Message -->
+                                <div class="ticket-communication-message support">
+
+                                    <div class="ticket-communication-message-header">
+
+                                        <div class="ticket-communication-sender support">
+                                            <span>🛠</span>
+                                            {{ message.sender.username }}
+                                            <span>(IT Support)</span>
+                                        </div>
+
+                                        <div class="ticket-communication-time">
+                                            {{ message.created_at|date:"d M Y, h:i A" }}
+                                        </div>
+
+                                    </div>
+
+                                    <div class="ticket-communication-message-content">
+                                        {{ message.message }}
+                                    </div>
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="ticket-communication-empty">
+                        <div class="ticket-communication-empty-icon">💭</div>
+                        <p>No messages yet. You can contact IT Support here.</p>
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Employee Reply Form -->
+                {% if ticket.status != "RESOLVED" %}
+
+                    <form
+                        method="POST"
+                        action="{% url 'tickets:send_ticket_message' ticket.uuid %}"
+                        class="ticket-communication-form"
+                    >
+                        {% csrf_token %}
+
+                        <div>
+                            <label for="ticket_message">
+                                Reply to IT Support
+                            </label>
+
+                            <textarea
+                                name="message"
+                                id="ticket_message"
+                                class="ticket-communication-textarea"
+                                placeholder="Type your message to IT Support here..."
+                                rows="4"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="ticket-communication-send-btn">
+                            <span>➤</span>
+                            Send Message
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="ticket-communication-readonly">
+                        <span>🔒</span>
+                        This ticket has been resolved. Communication is now read-only.
+                    </div>
+
+                {% endif %}
 
             </div>
 
