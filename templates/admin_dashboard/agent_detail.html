@@ -1,0 +1,529 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block content %}
+
+<div class="agent-detail-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1>IT Agent Details</h1>
+            <p>Agent profile and workload overview</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:it_agents' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Agents
+        </a>
+    </div>
+
+    <!-- Agent Profile -->
+    <div class="agent-profile-card">
+
+        <div class="agent-profile-left">
+
+            <div class="agent-avatar">
+                <i class="fas fa-user-headset"></i>
+            </div>
+
+            <div class="agent-profile-info">
+                <h2>
+                    {% if agent.first_name or agent.last_name %}
+                        {{ agent.first_name }} {{ agent.last_name }}
+                    {% else %}
+                        {{ agent.username }}
+                    {% endif %}
+                </h2>
+
+                <p class="agent-username">@{{ agent.username }}</p>
+
+                <div class="agent-profile-meta">
+                    <span>
+                        <i class="fas fa-envelope"></i>
+                        {{ agent.email|default:"No email provided" }}
+                    </span>
+
+                    <span>
+                        <i class="fas fa-calendar"></i>
+                        Joined {{ agent.date_joined|date:"M d, Y" }}
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="agent-status">
+            {% if agent.is_active %}
+                <span class="status-badge active">
+                    <span class="status-dot"></span>
+                    Active
+                </span>
+            {% else %}
+                <span class="status-badge inactive">
+                    <span class="status-dot"></span>
+                    Inactive
+                </span>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Statistics -->
+    <div class="agent-stats-grid">
+
+        <div class="agent-stat-card">
+            <div class="stat-icon blue">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <div>
+                <p>Total Assigned Tickets</p>
+                <h3>{{ total_tickets }}</h3>
+            </div>
+        </div>
+
+        <div class="agent-stat-card">
+            <div class="stat-icon orange">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <p>Open Tickets</p>
+                <h3>{{ open_tickets }}</h3>
+            </div>
+        </div>
+
+        <div class="agent-stat-card">
+            <div class="stat-icon purple">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <div>
+                <p>In Progress</p>
+                <h3>{{ in_progress_tickets }}</h3>
+            </div>
+        </div>
+
+        <div class="agent-stat-card">
+            <div class="stat-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <p>Resolved Tickets</p>
+                <h3>{{ resolved_tickets }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Assigned Tickets -->
+    <div class="agent-tickets-card">
+
+        <div class="section-header">
+            <div>
+                <h2>Assigned Tickets</h2>
+                <p>Tickets assigned to this IT agent</p>
+            </div>
+
+            <span class="ticket-count">
+                {{ total_tickets }} Tickets
+            </span>
+        </div>
+
+        <div class="agent-table-wrapper">
+
+            <table class="agent-tickets-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in assigned_tickets %}
+
+                    <tr>
+                        <td>
+                            <span class="ticket-id">#{{ ticket.id }}</span>
+                        </td>
+
+                        <td>
+                            <span class="ticket-status {{ ticket.status|lower }}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ ticket.created_at|date:"M d, Y - h:i A" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No tickets assigned to this agent yet.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+.agent-detail-page {
+    color: #edf3fb;
+    padding: 5px 0;
+}
+
+/* Header */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.page-header p {
+    color: #9baac0;
+    margin: 0;
+    font-size: 14px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    color: #edf3fb;
+    background: #172338;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: 0.25s;
+}
+
+.back-btn:hover {
+    background: #223149;
+}
+
+/* Profile Card */
+
+.agent-profile-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    padding: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.agent-profile-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.agent-avatar {
+    width: 75px;
+    height: 75px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #4f8cff, #35c6e8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.agent-profile-info h2 {
+    font-size: 22px;
+    margin: 0 0 6px;
+}
+
+.agent-username {
+    color: #9baac0;
+    font-size: 14px;
+    margin: 0 0 13px;
+}
+
+.agent-profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.agent-profile-meta span {
+    color: #9baac0;
+    font-size: 13px;
+}
+
+.agent-profile-meta i {
+    margin-right: 6px;
+    color: #4f8cff;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.active {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.12);
+}
+
+.status-badge.inactive {
+    color: #f16b76;
+    background: rgba(241, 107, 118, 0.12);
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+/* Stats */
+
+.agent-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.agent-stat-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.stat-icon.blue {
+    color: #4f8cff;
+    background: rgba(79, 140, 255, 0.12);
+}
+
+.stat-icon.orange {
+    color: #f5b84b;
+    background: rgba(245, 184, 75, 0.12);
+}
+
+.stat-icon.purple {
+    color: #8978ff;
+    background: rgba(137, 120, 255, 0.12);
+}
+
+.stat-icon.green {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.12);
+}
+
+.agent-stat-card p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.agent-stat-card h3 {
+    color: #edf3fb;
+    font-size: 24px;
+    margin: 0;
+}
+
+/* Tickets */
+
+.agent-tickets-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.section-header {
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid #223149;
+}
+
+.section-header h2 {
+    font-size: 18px;
+    margin: 0 0 6px;
+}
+
+.section-header p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.ticket-count {
+    padding: 7px 11px;
+    background: #172338;
+    border-radius: 8px;
+    color: #9baac0;
+    font-size: 12px;
+}
+
+.agent-table-wrapper {
+    overflow-x: auto;
+}
+
+.agent-tickets-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+.agent-tickets-table th {
+    text-align: left;
+    padding: 15px 22px;
+    color: #6f819b;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid #223149;
+}
+
+.agent-tickets-table td {
+    padding: 16px 22px;
+    color: #9baac0;
+    font-size: 13px;
+    border-bottom: 1px solid #1c2a3e;
+}
+
+.agent-tickets-table tr:last-child td {
+    border-bottom: none;
+}
+
+.ticket-id {
+    color: #4f8cff;
+    font-weight: 600;
+}
+
+.ticket-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #172338;
+}
+
+.ticket-status.open {
+    color: #f5b84b;
+}
+
+.ticket-status.in_progress {
+    color: #8978ff;
+}
+
+.ticket-status.resolved {
+    color: #35c98b;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px !important;
+}
+
+.empty-state i {
+    font-size: 30px;
+    color: #6f819b;
+    margin-bottom: 12px;
+}
+
+.empty-state p {
+    margin: 10px 0 0;
+    color: #9baac0;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .agent-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .agent-profile-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .agent-profile-left {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .agent-profile-meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .agent-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+</style>
+
+{% endblock %}

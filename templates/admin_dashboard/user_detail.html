@@ -1,0 +1,551 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block page_title %}User Details{% endblock %}
+{% block page_subtitle %}View account information and user profile details.{% endblock %}
+
+{% block extra_css %}
+<style>
+.user-detail-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.user-detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    color: #9baac0;
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+}
+
+.user-detail-back:hover {
+    color: #4f8cff;
+}
+
+.user-profile-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 16px;
+    padding: 28px;
+}
+
+.user-profile-top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.user-detail-avatar {
+    width: 80px;
+    height: 80px;
+    min-width: 80px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #365f9e, #4f8cff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.user-detail-avatar.agent {
+    background: linear-gradient(135deg, #087e94, #35c6e8);
+}
+
+.user-detail-avatar.admin {
+    background: linear-gradient(135deg, #6653bd, #8978ff);
+}
+
+.user-profile-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.user-profile-name {
+    color: #edf3fb;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.user-profile-username {
+    color: #9baac0;
+    font-size: 14px;
+}
+
+.user-profile-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.user-role-badge,
+.user-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.user-role-badge.employee {
+    background: rgba(79, 140, 255, 0.12);
+    color: #76a9ff;
+}
+
+.user-role-badge.agent {
+    background: rgba(53, 198, 232, 0.12);
+    color: #55d2ed;
+}
+
+.user-role-badge.admin {
+    background: rgba(137, 120, 255, 0.12);
+    color: #a397ff;
+}
+
+.user-status-badge.active {
+    background: rgba(53, 201, 139, 0.10);
+    color: #45ce95;
+}
+
+.user-status-badge.inactive {
+    background: rgba(241, 107, 118, 0.10);
+    color: #f17b85;
+}
+
+.user-detail-section {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.user-detail-section-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #223149;
+}
+
+.user-detail-section-title {
+    color: #edf3fb;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.user-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.user-detail-item {
+    padding: 22px 24px;
+    border-bottom: 1px solid #1d2a3e;
+}
+
+.user-detail-item:nth-child(odd) {
+    border-right: 1px solid #1d2a3e;
+}
+
+.user-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #71839d;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.user-detail-label i {
+    color: #4f8cff;
+    width: 15px;
+}
+
+.user-detail-value {
+    color: #dce6f3;
+    font-size: 14px;
+    font-weight: 500;
+    word-break: break-word;
+}
+
+.user-detail-value.muted {
+    color: #71839d;
+}
+
+.user-detail-uuid {
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.user-detail-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.user-detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: 0.2s ease;
+}
+
+.user-detail-btn.primary {
+    background: #4f8cff;
+    color: white;
+}
+
+.user-detail-btn.primary:hover {
+    background: #3e7ce9;
+}
+
+.user-detail-btn.secondary {
+    background: #172338;
+    border: 1px solid #223149;
+    color: #c7d3e3;
+}
+
+.user-detail-btn.secondary:hover {
+    background: #1d2c44;
+}
+
+@media (max-width: 700px) {
+    .user-profile-card {
+        padding: 20px;
+    }
+
+    .user-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .user-detail-item:nth-child(odd) {
+        border-right: none;
+    }
+
+    .user-profile-name {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 450px) {
+    .user-profile-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-detail-avatar {
+        width: 65px;
+        height: 65px;
+        min-width: 65px;
+        border-radius: 16px;
+        font-size: 22px;
+    }
+}
+
+.user-detail-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #4f8cff;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: 0.2s ease;
+}
+
+.user-detail-edit-btn:hover {
+    background: #3977ef;
+    transform: translateY(-1px);
+}
+
+.user-status-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.deactivate-btn {
+    background: rgba(241, 107, 118, 0.12);
+    color: #f16b76;
+    border-color: rgba(241, 107, 118, 0.25);
+}
+
+.deactivate-btn:hover {
+    background: rgba(241, 107, 118, 0.22);
+    transform: translateY(-1px);
+}
+
+.activate-btn {
+    background: rgba(53, 201, 139, 0.12);
+    color: #35c98b;
+    border-color: rgba(53, 201, 139, 0.25);
+}
+
+.activate-btn:hover {
+    background: rgba(53, 201, 139, 0.22);
+    transform: translateY(-1px);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-detail-page">
+
+    <!-- Back Navigation -->
+    <a href="{% url 'admin_dashboard:users' %}" class="user-detail-back">
+        <i class="fas fa-arrow-left"></i>
+        Back to User Management
+    </a>
+
+    <!-- Profile Card -->
+    <div class="user-profile-card">
+
+        <div class="user-profile-top">
+
+            <div class="user-detail-avatar
+                {% if user_detail.role == 'IT_AGENT' %}agent
+                {% elif user_detail.role == 'ADMIN' %}admin{% endif %}">
+
+                {% if user_detail.first_name %}
+                    {{ user_detail.first_name|first|upper }}
+                {% else %}
+                    {{ user_detail.username|first|upper }}
+                {% endif %}
+
+            </div>
+
+            <div class="user-profile-info">
+
+                <div class="user-profile-name">
+                    {% if user_detail.first_name or user_detail.last_name %}
+                        {{ user_detail.first_name }} {{ user_detail.last_name }}
+                    {% else %}
+                        {{ user_detail.username }}
+                    {% endif %}
+                </div>
+
+                <div class="user-profile-username">
+                    @{{ user_detail.username }}
+                </div>
+
+                <div class="user-profile-badges">
+
+                    {% if user_detail.role == "EMPLOYEE" %}
+                        <span class="user-role-badge employee">
+                            <i class="fas fa-user"></i>
+                            Employee
+                        </span>
+                    {% elif user_detail.role == "IT_AGENT" %}
+                        <span class="user-role-badge agent">
+                            <i class="fas fa-headset"></i>
+                            IT Agent
+                        </span>
+                    {% elif user_detail.role == "ADMIN" %}
+                        <span class="user-role-badge admin">
+                            <i class="fas fa-shield-alt"></i>
+                            Administrator
+                        </span>
+                    {% else %}
+                        <span class="user-role-badge employee">
+                            {{ user_detail.role }}
+                        </span>
+                    {% endif %}
+
+                    {% if user_detail.is_active %}
+                        <span class="user-status-badge active">
+                            <i class="fas fa-check-circle"></i>
+                            Active Account
+                        </span>
+                    {% else %}
+                        <span class="user-status-badge inactive">
+                            <i class="fas fa-ban"></i>
+                            Inactive Account
+                        </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Account Information -->
+    <div class="user-detail-section">
+
+        <div class="user-detail-section-header">
+            <div class="user-detail-section-title">
+                <i class="fas fa-user-circle" style="color: #4f8cff; margin-right: 8px;"></i>
+                Account Information
+            </div>
+        </div>
+
+        <div class="user-detail-grid">
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-user"></i>
+                    First Name
+                </div>
+                <div class="user-detail-value">
+                    {{ user_detail.first_name|default:"Not provided" }}
+                </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-user"></i>
+                    Last Name
+                </div>
+                <div class="user-detail-value">
+                    {{ user_detail.last_name|default:"Not provided" }}
+                </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-at"></i>
+                    Username
+                </div>
+                <div class="user-detail-value">
+                    {{ user_detail.username }}
+                </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-envelope"></i>
+                    Email Address
+                </div>
+                <div class="user-detail-value">
+                    {{ user_detail.email|default:"Not provided" }}
+        </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-shield-alt"></i>
+                    User Role
+                </div>
+                <div class="user-detail-value">
+                    {{ user_detail.get_role_display|default:user_detail.role }}
+                </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-toggle-on"></i>
+                    Account Status
+                </div>
+                <div class="user-detail-value">
+                    {% if user_detail.is_active %}
+                        Active
+                    {% else %}
+                        Inactive
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-calendar-plus"></i>
+                    Date Joined
+                </div>
+                <div class="user-detail-value">
+                    {{ user_detail.date_joined|date:"d F Y, h:i A" }}
+            </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-clock"></i>
+                    Last Login
+                </div>
+                <div class="user-detail-value">
+                    {% if user_detail.last_login %}
+                        {{ user_detail.last_login|date:"d F Y, h:i A" }}
+                    {% else %}
+                        <span class="user-detail-value muted">Never logged in</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="user-detail-item">
+                <div class="user-detail-label">
+                    <i class="fas fa-fingerprint"></i>
+                    User ID
+                </div>
+                <div class="user-detail-value user-detail-uuid">
+                    {{ user_detail.id }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Actions -->
+    <div class="user-detail-actions">
+
+        <a href="{% url 'admin_dashboard:users' %}" class="user-detail-btn secondary">
+            <i class="fas fa-arrow-left"></i>
+            Back to Users
+        </a>
+
+        <a href="{% url 'admin_dashboard:edit_user' user_detail.id %}"
+        class="user-detail-edit-btn">
+            <i class="fas fa-edit"></i>
+            Edit User
+        </a>
+
+        <form method="POST"
+            action="{% url 'admin_dashboard:toggle_user_status' user_detail.id %}"
+            onsubmit="return confirm('{% if user_detail.is_active %}Are you sure you want to deactivate this user?{% else %}Are you sure you want to activate this user?{% endif %}');">
+
+            {% csrf_token %}
+
+            {% if user_detail.is_active %}
+                <button type="submit" class="user-status-action-btn deactivate-btn">
+                    <i class="fas fa-user-slash"></i>
+                    Deactivate Account
+                </button>
+            {% else %}
+                <button type="submit" class="user-status-action-btn activate-btn">
+                    <i class="fas fa-user-check"></i>
+                    Activate Account
+                </button>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

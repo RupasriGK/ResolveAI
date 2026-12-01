@@ -1,0 +1,755 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block users_active %}active{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Manage registered users and monitor account activity.{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================
+   USER MANAGEMENT
+========================= */
+
+.users-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.users-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.users-stat-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    padding: 22px;
+    transition: 0.25s ease;
+}
+
+.users-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #36527a;
+}
+
+.users-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.users-stat-label {
+    color: #9baac0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.users-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.users-stat-icon.blue {
+    background: rgba(79, 140, 255, 0.14);
+    color: #4f8cff;
+}
+
+.users-stat-icon.cyan {
+    background: rgba(53, 198, 232, 0.14);
+    color: #35c6e8;
+}
+
+.users-stat-icon.purple {
+    background: rgba(137, 120, 255, 0.14);
+    color: #8978ff;
+}
+
+.users-stat-icon.green {
+    background: rgba(53, 201, 139, 0.14);
+    color: #35c98b;
+}
+
+.users-stat-value {
+    font-size: 29px;
+    font-weight: 700;
+    color: #edf3fb;
+    margin-bottom: 5px;
+}
+
+.users-stat-description {
+    font-size: 12px;
+    color: #6f819b;
+}
+
+/* Toolbar */
+
+.users-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.users-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.users-toolbar-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #edf3fb;
+}
+
+.users-count-badge {
+    background: #1a2940;
+    color: #9bbcff;
+    border: 1px solid #2b4163;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.users-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.users-search {
+    position: relative;
+    width: 280px;
+}
+
+.users-search i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #71839d;
+    font-size: 14px;
+}
+
+.users-search input {
+    width: 100%;
+    height: 42px;
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 9px;
+    padding: 0 14px 0 38px;
+    color: #edf3fb;
+    outline: none;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.users-search input:focus {
+    border-color: #4f8cff;
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.1);
+}
+
+.users-search input::placeholder {
+    color: #6f819b;
+}
+
+.users-role-filter {
+    height: 42px;
+    padding: 0 13px;
+    border-radius: 9px;
+    background: #111b2d;
+    border: 1px solid #223149;
+    color: #c6d3e4;
+    outline: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.users-role-filter:focus {
+    border-color: #4f8cff;
+}
+
+.users-role-filter option {
+    background: #111b2d;
+    color: #edf3fb;
+}
+
+/* Table */
+
+.users-table-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.users-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.users-table thead {
+    background: #141f32;
+}
+
+.users-table th {
+    padding: 15px 18px;
+    text-align: left;
+    color: #8193ad;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid #223149;
+    white-space: nowrap;
+}
+
+.users-table td {
+    padding: 15px 18px;
+    border-bottom: 1px solid #1d2a3e;
+    color: #c7d3e3;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.users-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.users-table tbody tr:hover {
+    background: #172338;
+}
+
+.users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* User profile */
+
+.users-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 170px;
+}
+
+.users-avatar {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #365f9e, #567ed0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.users-avatar.agent {
+    background: linear-gradient(135deg, #087e94, #35c6e8);
+}
+
+.users-avatar.admin {
+    background: linear-gradient(135deg, #6653bd, #8978ff);
+}
+
+.users-avatar.employee {
+    background: linear-gradient(135deg, #365f9e, #4f8cff);
+}
+
+.users-name {
+    color: #edf3fb;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.users-subtext {
+    color: #71839d;
+    font-size: 11px;
+}
+
+.users-username {
+    color: #9baac0;
+}
+
+/* Role badges */
+
+.users-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.users-role-badge.employee {
+    background: rgba(79, 140, 255, 0.12);
+    color: #76a9ff;
+}
+
+.users-role-badge.agent {
+    background: rgba(53, 198, 232, 0.12);
+    color: #55d2ed;
+}
+
+.users-role-badge.admin {
+    background: rgba(137, 120, 255, 0.12);
+    color: #a397ff;
+}
+
+/* Status badges */
+
+.users-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.users-status.active {
+    background: rgba(53, 201, 139, 0.10);
+    color: #45ce95;
+}
+
+.users-status.inactive {
+    background: rgba(241, 107, 118, 0.10);
+    color: #f17b85;
+}
+
+.users-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Empty state */
+
+.users-empty {
+    text-align: center;
+    padding: 55px 20px !important;
+}
+
+.users-empty-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 15px;
+    border-radius: 14px;
+    background: #1a2940;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #71839d;
+    font-size: 20px;
+}
+
+.users-empty-title {
+    color: #edf3fb;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.users-empty-text {
+    color: #71839d;
+    font-size: 13px;
+}
+
+/* Table footer */
+
+.users-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-top: 1px solid #223149;
+    color: #71839d;
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.users-reset-link {
+    color: #6da1ff;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.users-reset-link:hover {
+    color: #a1c3ff;
+}
+
+/* Responsive */
+
+@media (max-width: 1200px) {
+    .users-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .users-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .users-filters {
+        width: 100%;
+    }
+
+    .users-search {
+        width: 100%;
+        flex: 1;
+    }
+
+    .users-role-filter {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .users-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .users-stat-card {
+        padding: 18px;
+    }
+
+    .users-stat-value {
+        font-size: 25px;
+    }
+}
+
+/* User View Button */
+
+.users-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 12px;
+    background: rgba(79, 140, 255, 0.10);
+    border: 1px solid rgba(79, 140, 255, 0.20);
+    border-radius: 8px;
+    color: #76a9ff;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.users-view-btn:hover {
+    background: rgba(79, 140, 255, 0.20);
+    border-color: #4f8cff;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="users-page">
+
+    <!-- =========================
+         USER STATISTICS
+    ========================== -->
+    <div class="users-stats">
+
+        <div class="users-stat-card">
+            <div class="users-stat-top">
+                <span class="users-stat-label">Total Users</span>
+                <div class="users-stat-icon blue">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="users-stat-value">{{ total_users }}</div>
+            <div class="users-stat-description">All registered accounts</div>
+        </div>
+
+        <div class="users-stat-card">
+            <div class="users-stat-top">
+                <span class="users-stat-label">Employees</span>
+                <div class="users-stat-icon cyan">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <div class="users-stat-value">{{ total_employees }}</div>
+            <div class="users-stat-description">Employee accounts</div>
+        </div>
+
+        <div class="users-stat-card">
+            <div class="users-stat-top">
+                <span class="users-stat-label">IT Agents</span>
+                <div class="users-stat-icon purple">
+                    <i class="fas fa-headset"></i>
+                </div>
+            </div>
+            <div class="users-stat-value">{{ total_agents }}</div>
+            <div class="users-stat-description">Technical support agents</div>
+        </div>
+
+        <div class="users-stat-card">
+            <div class="users-stat-top">
+                <span class="users-stat-label">Active Accounts</span>
+                <div class="users-stat-icon green">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+            <div class="users-stat-value">{{ active_users }}</div>
+            <div class="users-stat-description">
+                {{ inactive_users }} inactive accounts
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         USER TABLE SECTION
+    ========================== -->
+    <div class="users-table-card">
+
+        <!-- Toolbar -->
+        <div class="users-toolbar" style="padding: 20px;">
+
+            <div class="users-toolbar-left">
+                <div class="users-toolbar-title">All Users</div>
+                <span class="users-count-badge">{{ users|length }} results</span>
+            </div>
+
+            <form method="GET" class="users-filters">
+
+                <!-- Search -->
+                <div class="users-search">
+                    <i class="fas fa-search"></i>
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search name, username, email..."
+                        value="{{ search_query }}"
+                    >
+                </div>
+
+                <!-- Role Filter -->
+                <select
+                    name="role"
+                    class="users-role-filter"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">All Roles</option>
+                    <option value="EMPLOYEE"
+                        {% if selected_role == "EMPLOYEE" %}selected{% endif %}>
+                        Employees
+                    </option>
+                    <option value="IT_AGENT"
+                        {% if selected_role == "IT_AGENT" %}selected{% endif %}>
+                        IT Agents
+                    </option>
+                    <option value="ADMIN"
+                        {% if selected_role == "ADMIN" %}selected{% endif %}>
+                        Administrators
+                    </option>
+                </select>
+
+                {% if search_query or selected_role %}
+                    <a href="{% url 'admin_dashboard:users' %}" class="users-reset-link">
+                        Reset
+                    </a>
+                {% endif %}
+
+            </form>
+        </div>
+
+
+        <!-- Table -->
+        <div class="users-table-wrapper">
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+                    <tr>
+
+                        <!-- User -->
+                        <td>
+                            <div class="users-profile">
+
+                                <div class="users-avatar
+                                    {% if user.role == 'IT_AGENT' %}agent
+                                    {% elif user.role == 'ADMIN' %}admin
+                                    {% else %}employee{% endif %}">
+
+                                    {% if user.first_name %}
+                                        {{ user.first_name|first|upper }}
+                                    {% else %}
+                                        {{ user.username|first|upper }}
+                                    {% endif %}
+
+                                </div>
+
+                                <div>
+                                    <div class="users-name">
+                                        {% if user.first_name or user.last_name %}
+                                            {{ user.first_name }} {{ user.last_name }}
+                                        {% else %}
+                                            {{ user.username }}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="users-subtext">
+                                        User account
+                                    </div>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <!-- Username -->
+                        <td class="users-username">
+                            {{ user.username }}
+                        </td>
+
+                        <!-- Email -->
+                        <td>
+                            {{ user.email|default:"Not provided" }}
+                        </td>
+
+                        <!-- Role -->
+                        <td>
+                            {% if user.role == "EMPLOYEE" %}
+                                <span class="users-role-badge employee">
+                                    <i class="fas fa-user"></i>
+                                    Employee
+                                </span>
+                            {% elif user.role == "IT_AGENT" %}
+                                <span class="users-role-badge agent">
+                                    <i class="fas fa-headset"></i>
+                                    IT Agent
+                                </span>
+                            {% elif user.role == "ADMIN" %}
+                                <span class="users-role-badge admin">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Admin
+                                </span>
+                            {% else %}
+                                <span class="users-role-badge employee">
+                                    {{ user.role }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            {% if user.is_active %}
+                                <span class="users-status active">
+                                    <span class="users-status-dot"></span>
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="users-status inactive">
+                                    <span class="users-status-dot"></span>
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Joined Date -->
+                        <td>
+                            {{ user.date_joined|date:"d M Y" }}
+                        </td>
+
+                        <!-- Action -->
+                        <td>
+                            <a href="{% url 'admin_dashboard:user_detail' user.id %}"
+                            class="users-view-btn"
+                            title="View user details">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="users-empty">
+                            <div class="users-empty-icon">
+                                <i class="fas fa-user-slash"></i>
+                            </div>
+
+                            <div class="users-empty-title">
+                                No users found
+                            </div>
+
+                            <div class="users-empty-text">
+                                {% if search_query or selected_role %}
+                                    Try changing your search or filter.
+                                {% else %}
+                                    No registered users are available.
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="users-table-footer">
+            <span>Displaying {{ users|length }} user{{ users|length|pluralize }}</span>
+
+            <span>
+                Total active: {{ active_users }} &nbsp;|&nbsp;
+                Inactive: {{ inactive_users }}
+            </span>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

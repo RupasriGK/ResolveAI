@@ -1,0 +1,327 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block title %}Edit User | ITResolve AI{% endblock %}
+
+{% block users_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.edit-user-container {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.edit-user-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    padding: 28px;
+}
+
+.edit-user-header {
+    margin-bottom: 28px;
+}
+
+.edit-user-header h2 {
+    color: #edf3fb;
+    font-size: 22px;
+    margin: 0 0 8px;
+}
+
+.edit-user-header p {
+    color: #9baac0;
+    font-size: 14px;
+    margin: 0;
+}
+
+.edit-user-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    background: #0b1120;
+    border: 1px solid #223149;
+    border-radius: 10px;
+    margin-bottom: 28px;
+}
+
+.edit-user-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f8cff, #35c6e8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.edit-user-profile-info h3 {
+    color: #edf3fb;
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.edit-user-profile-info p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.edit-user-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.edit-user-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.edit-user-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.edit-user-field label {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.edit-user-field input,
+.edit-user-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: #0b1120;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    color: #edf3fb;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.edit-user-field input:focus,
+.edit-user-field select:focus {
+    border-color: #4f8cff;
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.12);
+}
+
+.edit-user-field select option {
+    background: #111b2d;
+    color: #edf3fb;
+}
+
+.edit-user-field small {
+    color: #6f819b;
+    font-size: 12px;
+}
+
+.edit-user-error {
+    padding: 13px 16px;
+    background: rgba(241, 107, 118, 0.10);
+    border: 1px solid rgba(241, 107, 118, 0.35);
+    border-radius: 8px;
+    color: #f16b76;
+    font-size: 14px;
+}
+
+.edit-user-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 22px;
+    border-top: 1px solid #223149;
+    margin-top: 8px;
+}
+
+.edit-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+    border: none;
+}
+
+.edit-user-cancel {
+    background: #172338;
+    color: #9baac0;
+    border: 1px solid #223149;
+}
+
+.edit-user-cancel:hover {
+    background: #223149;
+    color: #edf3fb;
+}
+
+.edit-user-save {
+    background: #4f8cff;
+    color: white;
+}
+
+.edit-user-save:hover {
+    background: #3977ef;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+    .edit-user-card {
+        padding: 18px;
+    }
+
+    .edit-user-form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-user-actions {
+        flex-direction: column-reverse;
+    }
+
+    .edit-user-btn {
+        justify-content: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+{% endblock %}
+
+{% block page_title %}Edit User{% endblock %}
+{% block page_subtitle %}Update user account information and role{% endblock %}
+
+{% block content %}
+
+<div class="edit-user-container">
+
+    <div class="edit-user-card">
+
+        <div class="edit-user-header">
+            <h2>Edit User Information</h2>
+            <p>Update the account details and permissions for this user.</p>
+        </div>
+
+        <div class="edit-user-profile">
+
+            <div class="edit-user-avatar">
+                {{ user_detail.username|first|upper }}
+            </div>
+
+            <div class="edit-user-profile-info">
+                <h3>{{ user_detail.username }}</h3>
+                <p>Account ID: {{ user_detail.id }}</p>
+            </div>
+
+        </div>
+
+        {% if error %}
+            <div class="edit-user-error">
+                <i class="fas fa-exclamation-circle"></i>
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="edit-user-form">
+
+            {% csrf_token %}
+
+            <div class="edit-user-form-row">
+
+                <div class="edit-user-field">
+                    <label for="first_name">First Name</label>
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        value="{{ user_detail.first_name }}"
+                        placeholder="Enter first name"
+                    >
+                </div>
+
+                <div class="edit-user-field">
+                    <label for="last_name">Last Name</label>
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        value="{{ user_detail.last_name }}"
+                        placeholder="Enter last name"
+                    >
+                </div>
+
+            </div>
+
+            <div class="edit-user-field">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ user_detail.email }}"
+                    placeholder="Enter email address"
+                    required
+                >
+                <small>The email address must be unique for each account.</small>
+            </div>
+
+            <div class="edit-user-field">
+                <label for="role">User Role</label>
+
+                <select id="role" name="role" required>
+
+                    <option value="EMPLOYEE"
+                        {% if user_detail.role == "EMPLOYEE" %}selected{% endif %}>
+                        Employee
+                    </option>
+
+                    <option value="IT_AGENT"
+                        {% if user_detail.role == "IT_AGENT" %}selected{% endif %}>
+                        IT Agent
+                    </option>
+
+                    <option value="ADMIN"
+                        {% if user_detail.role == "ADMIN" %}selected{% endif %}>
+                        Admin
+                    </option>
+
+                </select>
+
+                <small>Changing the role will change the permissions available to this user.</small>
+            </div>
+
+            <div class="edit-user-actions">
+
+                <a href="{% url 'admin_dashboard:user_detail' user_detail.id %}"
+                   class="edit-user-btn edit-user-cancel">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+
+                <button type="submit" class="edit-user-btn edit-user-save">
+                    <i class="fas fa-save"></i>
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

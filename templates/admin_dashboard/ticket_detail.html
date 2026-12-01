@@ -1,0 +1,1044 @@
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block content %}
+
+<div class="ticket-detail-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <a href="{% url 'admin_dashboard:all_tickets' %}" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to All Tickets
+            </a>
+
+            <h1>Ticket Details</h1>
+            <p>View complete ticket information and conversation history.</p>
+        </div>
+    </div>
+
+
+    <!-- Ticket Header Card -->
+    <div class="ticket-header-card">
+
+        <div class="ticket-header-top">
+            <div>
+                <span class="ticket-label">Ticket ID</span>
+                <h2>#{{ ticket.id }}</h2>
+            </div>
+
+            <div class="ticket-badges">
+
+                <span class="status-badge status-{{ ticket.status|lower }}">
+                    {{ ticket.get_status_display }}
+                </span>
+
+                <span class="priority-badge priority-{{ ticket.priority|lower }}">
+                    {{ ticket.get_priority_display }}
+                </span>
+
+            </div>
+        </div>
+
+        <div class="ticket-title-section">
+            <h2>{{ ticket.title }}</h2>
+        </div>
+
+        <div class="ticket-meta">
+            <div>
+                <i class="fas fa-calendar-alt"></i>
+                Created: {{ ticket.created_at|date:"M d, Y - h:i A" }}
+            </div>
+
+            <div>
+                <i class="fas fa-clock"></i>
+                Updated: {{ ticket.updated_at|date:"M d, Y - h:i A" }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Main Layout -->
+    <div class="ticket-detail-grid">
+
+
+        <!-- Left Column -->
+        <div class="ticket-main-column">
+
+
+            <!-- Description -->
+            <div class="detail-card">
+
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-align-left"></i>
+                        Ticket Description
+                    </h3>
+                </div>
+
+                <div class="description-content">
+                    {% if ticket.description %}
+                        {{ ticket.description|linebreaks }}
+                    {% else %}
+                        <p class="empty-text">No description provided.</p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+
+            <!-- Admin Ticket Actions -->
+            <div class="admin-ticket-actions-card">
+
+                <div class="admin-ticket-actions-header">
+                    <div>
+                        <h3><i class="fas fa-sliders-h"></i> Manage Ticket</h3>
+                        <p>Update ticket status and assignment</p>
+                    </div>
+                </div>
+
+                <form method="POST"
+                    action="{% url 'admin_dashboard:update_ticket' ticket.id %}">
+
+                    {% csrf_token %}
+
+                    <div class="admin-ticket-form-grid">
+
+                        <!-- Ticket Status -->
+                        <div class="admin-ticket-form-group">
+                            <label for="ticket-status">Ticket Status</label>
+
+                            <select name="status" id="ticket-status" required>
+
+                                <option value="OPEN"
+                                    {% if ticket.status == "OPEN" %}selected{% endif %}>
+                                    Open
+                                </option>
+
+                                <option value="IN_PROGRESS"
+                                    {% if ticket.status == "IN_PROGRESS" %}selected{% endif %}>
+                                    In Progress
+                                </option>
+
+                                <option value="RESOLVED"
+                                    {% if ticket.status == "RESOLVED" %}selected{% endif %}>
+                                    Resolved
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <!-- Assigned Agent -->
+                        <div class="admin-ticket-form-group">
+                            <label for="assigned-agent">Assigned IT Agent</label>
+
+                            <select name="assigned_to" id="assigned-agent">
+
+                                <option value="">Unassigned</option>
+
+                                {% for agent in agents %}
+                                    <option value="{{ agent.id }}"
+                                        {% if ticket.assigned_to_id == agent.id %}selected{% endif %}>
+                                        {{ agent.username }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Resolution Notes -->
+                    <div class="admin-ticket-form-group resolution-form-group">
+                        <label for="resolution-notes">Resolution Notes</label>
+
+                        <textarea
+                            name="resolution_notes"
+                            id="resolution-notes"
+                            rows="5"
+                            placeholder="Add resolution details or notes for this ticket..."
+                        >{{ ticket.resolution_notes }}</textarea>
+
+                        <small>
+                            Add the solution details when resolving the ticket.
+                        </small>
+                    </div>
+
+                    <!-- Save Button -->
+                    <div class="admin-ticket-form-actions">
+                        <button type="submit" class="admin-ticket-save-btn">
+                            <i class="fas fa-save"></i>
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- Conversation -->
+            <div class="detail-card conversation-card">
+
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-comments"></i>
+                        Conversation History
+                    </h3>
+
+                    <span class="message-count">
+                        {{ messages|length }} Messages
+                    </span>
+                </div>
+
+
+                <div class="conversation-content">
+
+                    {% for message in messages %}
+
+                        <div class="conversation-message">
+
+                            <div class="message-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+
+                            <div class="message-body">
+
+                                <div class="message-top">
+
+                                    <span class="message-sender">
+                                        {{ message.sender }}
+                                    </span>
+
+                                    <span class="message-time">
+                                        {{ message.created_at|date:"M d, Y - h:i A" }}
+                                    </span>
+
+                                </div>
+
+                                <div class="message-text">
+                                    {{ message.message|linebreaks }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="empty-conversation">
+                            <i class="fas fa-comments"></i>
+                            <p>No conversation messages available.</p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- Resolution -->
+            <div class="detail-card">
+
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-check-circle"></i>
+                        Resolution Information
+                    </h3>
+                </div>
+
+                <div class="resolution-content">
+
+                    {% if ticket.status == "RESOLVED" %}
+
+                        <div class="resolution-status">
+                            <i class="fas fa-check-circle"></i>
+                            Ticket Resolved
+                        </div>
+
+                        {% if ticket.resolution_notes %}
+                            <div class="resolution-notes">
+                                {{ ticket.resolution_notes|linebreaks }}
+                            </div>
+                        {% else %}
+                            <p class="empty-text">
+                                No resolution notes available.
+                            </p>
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="unresolved-status">
+                            <i class="fas fa-hourglass-half"></i>
+                            This ticket has not been resolved yet.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- Right Column -->
+        <div class="ticket-sidebar-column">
+
+
+            <!-- Employee Information -->
+            <div class="detail-card">
+
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-user"></i>
+                        Employee
+                    </h3>
+                </div>
+
+                <div class="person-card">
+
+                    <div class="person-avatar employee-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+
+                    <div class="person-info">
+
+                        <h4>
+                            {{ ticket.created_by.get_full_name|default:ticket.created_by.username }}
+                        </h4>
+
+                        <p>{{ ticket.created_by.email }}</p>
+
+                        <span class="person-role">Employee</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Assigned Agent -->
+            <div class="detail-card">
+
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-headset"></i>
+                        Assigned IT Agent
+                    </h3>
+                </div>
+
+                {% if ticket.assigned_to %}
+
+                    <div class="person-card">
+
+                        <div class="person-avatar agent-avatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+
+                        <div class="person-info">
+
+                            <h4>
+                                {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+                            </h4>
+
+                            <p>{{ ticket.assigned_to.email }}</p>
+
+                            <span class="person-role">IT Support Agent</span>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="unassigned-agent">
+                        <i class="fas fa-user-clock"></i>
+                        <p>No agent assigned yet.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Ticket Summary -->
+            <div class="detail-card">
+
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-info-circle"></i>
+                        Ticket Summary
+                    </h3>
+                </div>
+
+                <div class="summary-list">
+
+                    <div class="summary-item">
+                        <span>Ticket ID</span>
+                        <strong>#{{ ticket.id }}</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Status</span>
+                        <strong>{{ ticket.get_status_display }}</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Priority</span>
+                        <strong>{{ ticket.get_priority_display }}</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Created</span>
+                        <strong>{{ ticket.created_at|date:"M d, Y" }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* =========================
+   PAGE
+========================= */
+
+.ticket-detail-page {
+    color: #edf3fb;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    font-size: 25px;
+    margin: 12px 0 8px;
+    font-weight: 700;
+}
+
+.page-header p {
+    color: #9baac0;
+    font-size: 14px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #4f8cff;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.back-link:hover {
+    color: #79a8ff;
+}
+
+
+/* =========================
+   HEADER CARD
+========================= */
+
+.ticket-header-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.ticket-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.ticket-label {
+    color: #9baac0;
+    font-size: 12px;
+}
+
+.ticket-header-top h2 {
+    font-size: 18px;
+    margin-top: 5px;
+}
+
+.ticket-title-section h2 {
+    font-size: 23px;
+    margin: 24px 0 16px;
+    line-height: 1.5;
+}
+
+.ticket-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.status-badge,
+.priority-badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-open {
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+}
+
+.status-in_progress {
+    background: rgba(245, 184, 75, 0.12);
+    color: #f5b84b;
+}
+
+.status-resolved {
+    background: rgba(53, 201, 139, 0.12);
+    color: #35c98b;
+}
+
+.priority-low {
+    background: rgba(53, 201, 139, 0.12);
+    color: #35c98b;
+}
+
+.priority-medium {
+    background: rgba(245, 184, 75, 0.12);
+    color: #f5b84b;
+}
+
+.priority-high,
+.priority-critical {
+    background: rgba(241, 107, 118, 0.12);
+    color: #f16b76;
+}
+
+.ticket-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    color: #9baac0;
+    font-size: 12px;
+}
+
+.ticket-meta div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* =========================
+   MAIN GRID
+========================= */
+
+.ticket-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 22px;
+    align-items: start;
+}
+
+.ticket-main-column,
+.ticket-sidebar-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* =========================
+   CARDS
+========================= */
+
+.detail-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid #223149;
+    gap: 12px;
+}
+
+.card-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.card-header h3 i {
+    color: #4f8cff;
+    margin-right: 8px;
+}
+
+.message-count {
+    color: #9baac0;
+    font-size: 12px;
+}
+
+
+/* =========================
+   DESCRIPTION
+========================= */
+
+.description-content {
+    padding: 22px;
+    color: #c7d3e3;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   CONVERSATION
+========================= */
+
+.conversation-content {
+    padding: 20px;
+}
+
+.conversation-message {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.conversation-message:last-child {
+    margin-bottom: 0;
+}
+
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #172338;
+    color: #4f8cff;
+}
+
+.message-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.message-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.message-sender {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.message-time {
+    color: #6f819b;
+    font-size: 11px;
+}
+
+.message-text {
+    background: #0b1120;
+    border: 1px solid #223149;
+    padding: 13px;
+    border-radius: 8px;
+    color: #c7d3e3;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.empty-conversation {
+    text-align: center;
+    padding: 35px 15px;
+    color: #6f819b;
+}
+
+.empty-conversation i {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+
+/* =========================
+   RESOLUTION
+========================= */
+
+.resolution-content {
+    padding: 20px;
+}
+
+.resolution-status {
+    color: #35c98b;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.resolution-status i {
+    margin-right: 8px;
+}
+
+.resolution-notes {
+    background: #0b1120;
+    padding: 15px;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    color: #c7d3e3;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.unresolved-status {
+    color: #f5b84b;
+    font-size: 13px;
+}
+
+.unresolved-status i {
+    margin-right: 8px;
+}
+
+.empty-text {
+    color: #6f819b;
+    font-size: 13px;
+}
+
+
+/* =========================
+   PEOPLE
+========================= */
+
+.person-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+}
+
+.person-avatar {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.employee-avatar {
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+}
+
+.agent-avatar {
+    background: rgba(137, 120, 255, 0.12);
+    color: #8978ff;
+}
+
+.person-info {
+    min-width: 0;
+}
+
+.person-info h4 {
+    font-size: 13px;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.person-info p {
+    font-size: 12px;
+    color: #9baac0;
+    overflow-wrap: anywhere;
+}
+
+.person-role {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #6f819b;
+}
+
+.unassigned-agent {
+    padding: 24px 20px;
+    color: #9baac0;
+    font-size: 13px;
+}
+
+.unassigned-agent i {
+    color: #f5b84b;
+    margin-right: 8px;
+}
+
+
+/* =========================
+   SUMMARY
+========================= */
+
+.summary-list {
+    padding: 8px 20px 16px;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #223149;
+    font-size: 12px;
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.summary-item span {
+    color: #9baac0;
+}
+
+.summary-item strong {
+    color: #edf3fb;
+    text-align: right;
+}
+
+/* ==========================================
+   ADMIN TICKET ACTIONS
+========================================== */
+
+.admin-ticket-actions-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.admin-ticket-actions-header {
+    margin-bottom: 24px;
+}
+
+.admin-ticket-actions-header h3 {
+    color: #edf3fb;
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.admin-ticket-actions-header h3 i {
+    color: #4f8cff;
+    margin-right: 8px;
+}
+
+.admin-ticket-actions-header p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.admin-ticket-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-ticket-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.admin-ticket-form-group label {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-ticket-form-group select,
+.admin-ticket-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0b1120;
+    color: #edf3fb;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.admin-ticket-form-group select {
+    cursor: pointer;
+    min-height: 44px;
+}
+
+.admin-ticket-form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+}
+
+.admin-ticket-form-group select:focus,
+.admin-ticket-form-group textarea:focus {
+    border-color: #4f8cff;
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.12);
+}
+
+.admin-ticket-form-group textarea::placeholder {
+    color: #6f819b;
+}
+
+.admin-ticket-form-group small {
+    color: #6f819b;
+    font-size: 12px;
+}
+
+.resolution-form-group {
+    margin-top: 5px;
+}
+
+.admin-ticket-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.admin-ticket-save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #4f8cff;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.admin-ticket-save-btn:hover {
+    background: #3675eb;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 18px rgba(79, 140, 255, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .admin-ticket-actions-card {
+        padding: 18px;
+    }
+
+    .admin-ticket-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .admin-ticket-form-actions {
+        justify-content: stretch;
+    }
+
+    .admin-ticket-save-btn {
+        width: 100%;
+    }
+}
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1100px) {
+    .ticket-detail-grid {
+        grid-template-columns: minmax(0, 1fr) 280px;
+    }
+}
+
+@media (max-width: 850px) {
+    .ticket-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ticket-sidebar-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ticket-sidebar-column .detail-card:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .ticket-header-card {
+        padding: 18px;
+    }
+
+    .ticket-header-top {
+        flex-direction: column;
+    }
+
+    .ticket-title-section h2 {
+        font-size: 19px;
+    }
+
+    .ticket-meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .ticket-sidebar-column {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-header {
+        padding: 15px;
+    }
+
+    .conversation-content,
+    .description-content,
+    .resolution-content {
+        padding: 15px;
+    }
+
+    .message-top {
+        flex-direction: column;
+    }
+}
+
+</style>
+
+{% endblock %}

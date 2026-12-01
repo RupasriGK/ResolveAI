@@ -1,0 +1,801 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block content %}
+
+<div class="all-tickets-page">
+
+    <!-- Page Header -->
+    <div class="tickets-page-header">
+        <div>
+            <h1>All Tickets</h1>
+            <p>Monitor and manage all IT support tickets across the system.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="tickets-stats-grid">
+
+        <div class="ticket-stat-card">
+            <div class="ticket-stat-icon blue">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <div>
+                <p>Total Tickets</p>
+                <h3>{{ total_tickets }}</h3>
+            </div>
+        </div>
+
+        <div class="ticket-stat-card">
+            <div class="ticket-stat-icon orange">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <p>Open Tickets</p>
+                <h3>{{ open_tickets }}</h3>
+            </div>
+        </div>
+
+        <div class="ticket-stat-card">
+            <div class="ticket-stat-icon purple">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <div>
+                <p>In Progress</p>
+                <h3>{{ in_progress_tickets }}</h3>
+            </div>
+        </div>
+
+        <div class="ticket-stat-card">
+            <div class="ticket-stat-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <p>Resolved</p>
+                <h3>{{ resolved_tickets }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tickets Table Card -->
+    <div class="all-tickets-card">
+
+        <div class="tickets-card-header">
+            <div>
+                <h2>Ticket List</h2>
+                <p>All submitted support tickets</p>
+            </div>
+
+            <span class="total-ticket-badge">
+                {{ tickets|length }} tickets
+            </span>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" class="tickets-filter-form">
+
+            <!-- Search -->
+            <div class="ticket-search-group">
+                <label for="ticket-search">Search Tickets</label>
+
+                <div class="ticket-search-box">
+                    <i class="fas fa-search"></i>
+
+                    <input
+                        type="text"
+                        id="ticket-search"
+                        name="search"
+                        placeholder="Search title, employee, agent, or ticket ID..."
+                        value="{{ search_query }}"
+                    >
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="filter-group">
+                <label for="status">Status</label>
+
+                <select name="status" id="status">
+                    <option value="">All Statuses</option>
+
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Priority Filter -->
+            <div class="filter-group">
+                <label for="priority">Priority</label>
+
+                <select name="priority" id="priority">
+                    <option value="">All Priorities</option>
+
+                    {% for value, label in priority_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_priority == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="filter-btn">
+                <i class="fas fa-search"></i>
+                Search
+            </button>
+
+            <a href="{% url 'admin_dashboard:all_tickets' %}" class="reset-filter-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <!-- Tickets Table -->
+        <div class="tickets-table-wrapper">
+
+            <table class="all-tickets-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Employee</th>
+                        <th>Assigned Agent</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in tickets %}
+
+                    <tr>
+
+                        <!-- Ticket Info -->
+                        <td>
+                            <div class="ticket-info-cell">
+                                <span class="ticket-reference">
+                                    #{{ ticket.uuid|truncatechars:8 }}
+                                </span>
+
+                                <span class="ticket-title">
+                                    {{ ticket.title }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Employee -->
+                        <td>
+                            {% if ticket.created_by %}
+                                <div class="ticket-user-cell">
+                                    <div class="ticket-user-avatar">
+                                        {{ ticket.created_by.username|slice:":1"|upper }}
+                                    </div>
+
+                                    <span>
+                                        {{ ticket.created_by.get_full_name|default:ticket.created_by.username }}
+                                    </span>
+                                </div>
+                            {% else %}
+                                <span class="ticket-muted">Unknown</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Assigned Agent -->
+                        <td>
+                            {% if ticket.assigned_to %}
+                                <div class="ticket-user-cell">
+                                    <div class="ticket-agent-avatar">
+                                        {{ ticket.assigned_to.username|slice:":1"|upper }}
+                                    </div>
+
+                                    <span>
+                                        {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+                                    </span>
+                                </div>
+                            {% else %}
+                                <span class="unassigned-badge">Unassigned</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Priority -->
+                        <td>
+                            <span class="ticket-priority {{ ticket.priority|lower }}">
+                                {{ ticket.get_priority_display }}
+                            </span>
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            <span class="ticket-status {{ ticket.status|lower }}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+
+                        <!-- Date -->
+                        <td>
+                            <span class="ticket-date">
+                                {{ ticket.created_at|date:"M d, Y" }}
+                            </span>
+                            <span class="ticket-time">
+                                {{ ticket.created_at|date:"h:i A" }}
+                            </span>
+                        </td>
+                        <!-- Actions -->
+                        <td>
+                            <a href="{% url 'admin_dashboard:ticket_detail' ticket.id %}"
+                            class="ticket-view-btn">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            <div class="tickets-empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h3>No tickets found</h3>
+                                <p>There are no tickets matching the selected filters.</p>
+                                <a href="{% url 'admin_dashboard:all_tickets' %}">
+                                    Clear filters
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* Main */
+
+.all-tickets-page {
+    color: #edf3fb;
+    padding: 5px 0;
+}
+
+.tickets-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.tickets-page-header h1 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.tickets-page-header p {
+    color: #9baac0;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Statistics */
+
+.tickets-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.ticket-stat-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.ticket-stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.ticket-stat-icon.blue {
+    color: #4f8cff;
+    background: rgba(79, 140, 255, 0.12);
+}
+
+.ticket-stat-icon.orange {
+    color: #f5b84b;
+    background: rgba(245, 184, 75, 0.12);
+}
+
+.ticket-stat-icon.purple {
+    color: #8978ff;
+    background: rgba(137, 120, 255, 0.12);
+}
+
+.ticket-stat-icon.green {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.12);
+}
+
+.ticket-stat-card p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.ticket-stat-card h3 {
+    font-size: 24px;
+    color: #edf3fb;
+    margin: 0;
+}
+
+/* Tickets Card */
+
+.all-tickets-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.tickets-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px;
+    border-bottom: 1px solid #223149;
+}
+
+.tickets-card-header h2 {
+    font-size: 18px;
+    margin: 0 0 6px;
+}
+
+.tickets-card-header p {
+    font-size: 13px;
+    color: #9baac0;
+    margin: 0;
+}
+
+.total-ticket-badge {
+    background: #172338;
+    border: 1px solid #223149;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #9baac0;
+}
+
+/* Filters */
+
+.tickets-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 15px;
+    padding: 20px 22px;
+    border-bottom: 1px solid #223149;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 170px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    color: #9baac0;
+    font-weight: 600;
+}
+
+.filter-group select {
+    background: #0b1120;
+    color: #edf3fb;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    padding: 10px 12px;
+    outline: none;
+    min-width: 170px;
+}
+
+.filter-group select:focus {
+    border-color: #4f8cff;
+}
+
+.filter-btn,
+.reset-filter-btn {
+    height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.25s;
+}
+
+.filter-btn {
+    color: #ffffff;
+    background: #4f8cff;
+    border: none;
+}
+
+.filter-btn:hover {
+    background: #3978ed;
+}
+
+.reset-filter-btn {
+    background: #172338;
+    color: #9baac0;
+    border: 1px solid #223149;
+}
+
+.reset-filter-btn:hover {
+    color: #edf3fb;
+    background: #223149;
+}
+
+/* Table */
+
+.tickets-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.all-tickets-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+.all-tickets-table th {
+    text-align: left;
+    padding: 15px 18px;
+    font-size: 12px;
+    color: #6f819b;
+    font-weight: 600;
+    background: #101a2b;
+    border-bottom: 1px solid #223149;
+    white-space: nowrap;
+}
+
+.all-tickets-table td {
+    padding: 15px 18px;
+    border-bottom: 1px solid #1c2a3e;
+    font-size: 13px;
+    color: #9baac0;
+    white-space: nowrap;
+}
+
+.all-tickets-table tbody tr:hover {
+    background: #142035;
+}
+
+.all-tickets-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Ticket */
+
+.ticket-info-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 230px;
+}
+
+.ticket-reference {
+    font-size: 11px;
+    color: #4f8cff;
+    font-weight: 600;
+}
+
+.ticket-title {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* User / Agent */
+
+.ticket-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.ticket-user-cell span {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ticket-user-avatar,
+.ticket-agent-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.ticket-user-avatar {
+    background: rgba(79, 140, 255, 0.15);
+    color: #4f8cff;
+}
+
+.ticket-agent-avatar {
+    background: rgba(53, 201, 139, 0.15);
+    color: #35c98b;
+}
+
+.ticket-muted {
+    color: #6f819b;
+}
+
+/* Assignment */
+
+.unassigned-badge {
+    color: #f5b84b;
+    background: rgba(245, 184, 75, 0.1);
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+/* Priority */
+
+.ticket-priority {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ticket-priority.low {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.1);
+}
+
+.ticket-priority.medium {
+    color: #4f8cff;
+    background: rgba(79, 140, 255, 0.1);
+}
+
+.ticket-priority.high {
+    color: #f5b84b;
+    background: rgba(245, 184, 75, 0.1);
+}
+
+.ticket-priority.critical {
+    color: #f16b76;
+    background: rgba(241, 107, 118, 0.1);
+}
+
+/* Status */
+
+.ticket-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #172338;
+}
+
+.ticket-status.open {
+    color: #f5b84b;
+}
+
+.ticket-status.in_progress {
+    color: #8978ff;
+}
+
+.ticket-status.resolved {
+    color: #35c98b;
+}
+
+/* Date */
+
+.ticket-date,
+.ticket-time {
+    display: block;
+}
+
+.ticket-date {
+    color: #edf3fb;
+    font-size: 12px;
+}
+
+.ticket-time {
+    color: #6f819b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* Empty State */
+
+.tickets-empty-state {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.tickets-empty-state i {
+    font-size: 35px;
+    color: #6f819b;
+    margin-bottom: 15px;
+}
+
+.tickets-empty-state h3 {
+    color: #edf3fb;
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+.tickets-empty-state p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0 0 15px;
+}
+
+.tickets-empty-state a {
+    display: inline-block;
+    color: #4f8cff;
+    text-decoration: none;
+    font-size: 13px;
+}
+/* Ticket Search */
+
+.ticket-search-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 250px;
+}
+
+.ticket-search-group label {
+    font-size: 12px;
+    color: #9baac0;
+    font-weight: 600;
+}
+
+.ticket-search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0b1120;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    padding: 0 12px;
+    height: 39px;
+    transition: 0.25s;
+}
+
+.ticket-search-box:focus-within {
+    border-color: #4f8cff;
+    box-shadow: 0 0 0 2px rgba(79, 140, 255, 0.1);
+}
+
+.ticket-search-box i {
+    color: #6f819b;
+    font-size: 13px;
+}
+
+.ticket-search-box input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #edf3fb;
+    font-size: 13px;
+}
+
+.ticket-search-box input::placeholder {
+    color: #6f819b;
+}
+
+/* View Ticket Button */
+
+.ticket-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 12px;
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+    border: 1px solid rgba(79, 140, 255, 0.25);
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.ticket-view-btn:hover {
+    background: #4f8cff;
+    color: #ffffff;
+    border-color: #4f8cff;
+}
+/* Responsive */
+
+@media (max-width: 1200px) {
+    .tickets-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .tickets-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tickets-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .tickets-filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .filter-group,
+    .filter-group select {
+        width: 100%;
+    }
+
+    .filter-btn,
+    .reset-filter-btn {
+        width: 100%;
+    }
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,370 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block content %}
+<div class="edit-article-page">
+
+    <!-- Header -->
+    <div class="edit-article-header">
+        <div>
+            <h1>Edit Knowledge Article</h1>
+            <p>Update your knowledge article and manage its publication status.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:view_knowledge_article' article.id %}"
+           class="edit-back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Article
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="edit-article-card">
+
+        <div class="edit-card-header">
+            <div class="edit-header-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div>
+                <h2>Article Details</h2>
+                <p>Modify the information below and save your changes.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div class="edit-form-group">
+                <label for="title">Article Title <span>*</span></label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ article.title }}"
+                    placeholder="Enter article title"
+                    required
+                >
+            </div>
+
+            <!-- Category and Status -->
+            <div class="edit-form-row">
+
+                <div class="edit-form-group">
+                    <label for="category">Category <span>*</span></label>
+
+                    <select id="category" name="category" required>
+                        <option value="">Select Category</option>
+
+                        {% for category in categories %}
+                            <option value="{{ category.id }}"
+                                {% if article.category_id == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="edit-form-group">
+                    <label for="status">Article Status <span>*</span></label>
+
+                    <select id="status" name="status" required>
+                        <option value="DRAFT"
+                            {% if article.status == "DRAFT" %}selected{% endif %}>
+                            Draft
+                        </option>
+
+                        <option value="PUBLISHED"
+                            {% if article.status == "PUBLISHED" %}selected{% endif %}>
+                            Published
+                        </option>
+
+                        <option value="ARCHIVED"
+                            {% if article.status == "ARCHIVED" %}selected{% endif %}>
+                            Archived
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Summary -->
+            <div class="edit-form-group">
+                <label for="summary">Article Summary</label>
+                <textarea
+                    id="summary"
+                    name="summary"
+                    rows="4"
+                    placeholder="Write a short summary of this article..."
+                >{{ article.summary }}</textarea>
+            </div>
+
+            <!-- Content -->
+            <div class="edit-form-group">
+                <label for="content">Article Content <span>*</span></label>
+                <textarea
+                    id="content"
+                    name="content"
+                    rows="14"
+                    placeholder="Write the full article content..."
+                    required
+                >{{ article.content }}</textarea>
+                <small>Provide detailed instructions, troubleshooting steps, or useful information.</small>
+            </div>
+
+            <!-- Buttons -->
+            <div class="edit-form-actions">
+                <a href="{% url 'admin_dashboard:view_knowledge_article' article.id %}"
+                   class="edit-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="edit-save-btn">
+                    <i class="fas fa-save"></i>
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+
+.edit-article-page {
+    color: #edf3fb;
+}
+
+.edit-article-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.edit-article-header h1 {
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.edit-article-header p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.edit-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 15px;
+    border-radius: 8px;
+    background: #172338;
+    border: 1px solid #223149;
+    color: #edf3fb;
+    text-decoration: none;
+    font-size: 12px;
+    transition: 0.25s;
+    white-space: nowrap;
+}
+
+.edit-back-btn:hover {
+    background: #223149;
+}
+
+.edit-article-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.edit-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 22px 25px;
+    border-bottom: 1px solid #223149;
+    margin-bottom: 5px;
+}
+
+.edit-header-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+    font-size: 17px;
+}
+
+.edit-card-header h2 {
+    color: #edf3fb;
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.edit-card-header p {
+    color: #9baac0;
+    font-size: 12px;
+    margin: 0;
+}
+
+.edit-article-card form {
+    padding: 25px;
+}
+
+.edit-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.edit-form-group label {
+    color: #c5d1e0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.edit-form-group label span {
+    color: #f16b76;
+}
+
+.edit-form-group input,
+.edit-form-group select,
+.edit-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0b1120;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #edf3fb;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.edit-form-group input,
+.edit-form-group select {
+    height: 44px;
+}
+
+.edit-form-group textarea {
+    resize: vertical;
+    line-height: 1.7;
+    min-height: 100px;
+}
+
+.edit-form-group input:focus,
+.edit-form-group select:focus,
+.edit-form-group textarea:focus {
+    border-color: #4f8cff;
+}
+
+.edit-form-group input::placeholder,
+.edit-form-group textarea::placeholder {
+    color: #6f819b;
+}
+
+.edit-form-group small {
+    color: #6f819b;
+    font-size: 11px;
+}
+
+.edit-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.edit-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #223149;
+}
+
+.edit-cancel-btn,
+.edit-save-btn {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.edit-cancel-btn {
+    background: #172338;
+    border: 1px solid #223149;
+    color: #c5d1e0;
+}
+
+.edit-cancel-btn:hover {
+    background: #223149;
+}
+
+.edit-save-btn {
+    background: #4f8cff;
+    border: 1px solid #4f8cff;
+    color: #ffffff;
+}
+
+.edit-save-btn:hover {
+    background: #3675eb;
+    transform: translateY(-1px);
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+    .edit-article-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .edit-article-header h1 {
+        font-size: 22px;
+    }
+
+    .edit-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .edit-article-card form {
+        padding: 18px;
+    }
+
+    .edit-card-header {
+        padding: 18px;
+    }
+
+    .edit-form-actions {
+        flex-wrap: wrap;
+    }
+
+    .edit-cancel-btn,
+    .edit-save-btn {
+        flex: 1;
+    }
+}
+
+</style>
+{% endblock %}

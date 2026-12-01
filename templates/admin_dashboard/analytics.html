@@ -1,0 +1,478 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block title %}Analytics & Reports | ITResolve AI{% endblock %}
+
+{% block analytics_active %}active{% endblock %}
+
+{% block page_title %}Analytics & Reports{% endblock %}
+{% block page_subtitle %}Insights and performance overview of your IT support system{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .analytics-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .analytics-summary-card {
+        background: #111b2d;
+        border: 1px solid #223149;
+        border-radius: 14px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        transition: 0.25s ease;
+    }
+
+    .analytics-summary-card:hover {
+        border-color: #365078;
+        transform: translateY(-2px);
+    }
+
+    .analytics-summary-info span {
+        color: #9baac0;
+        font-size: 13px;
+    }
+
+    .analytics-summary-info h2 {
+        color: #edf3fb;
+        font-size: 28px;
+        margin: 10px 0;
+    }
+
+    .analytics-summary-info p {
+        color: #6f819b;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .analytics-summary-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .analytics-ticket-icon {
+        color: #4f8cff;
+        background: rgba(79, 140, 255, 0.12);
+    }
+
+    .analytics-users-icon {
+        color: #35c6e8;
+        background: rgba(53, 198, 232, 0.12);
+    }
+
+    .analytics-charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .analytics-chart-card {
+        background: #111b2d;
+        border: 1px solid #223149;
+        border-radius: 14px;
+        padding: 22px;
+        min-width: 0;
+    }
+
+    .analytics-chart-card.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .analytics-chart-header {
+        margin-bottom: 22px;
+    }
+
+    .analytics-chart-header h3 {
+        color: #edf3fb;
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0 0 7px;
+    }
+
+    .analytics-chart-header p {
+        color: #6f819b;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .analytics-chart-container {
+        position: relative;
+        width: 100%;
+        height: 280px;
+    }
+
+    .analytics-chart-card.full-width .analytics-chart-container {
+        height: 320px;
+    }
+
+    @media (max-width: 992px) {
+        .analytics-charts-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-chart-card.full-width {
+            grid-column: auto;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .analytics-page {
+            gap: 18px;
+        }
+
+        .analytics-summary-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .analytics-summary-card {
+            padding: 18px;
+        }
+
+        .analytics-summary-info h2 {
+            font-size: 24px;
+        }
+
+        .analytics-chart-card {
+            padding: 16px;
+        }
+
+        .analytics-chart-container {
+            height: 240px;
+        }
+
+        .analytics-chart-card.full-width .analytics-chart-container {
+            height: 260px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="analytics-page">
+
+    <!-- Summary Cards -->
+    <div class="analytics-summary-grid">
+
+        <div class="analytics-summary-card">
+            <div class="analytics-summary-info">
+                <span>Total Support Tickets</span>
+                <h2>{{ total_tickets }}</h2>
+                <p>All tickets in the system</p>
+            </div>
+            <div class="analytics-summary-icon analytics-ticket-icon">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+        </div>
+
+        <div class="analytics-summary-card">
+            <div class="analytics-summary-info">
+                <span>Total Users</span>
+                <h2>{{ total_users }}</h2>
+                <p>All registered system users</p>
+            </div>
+            <div class="analytics-summary-icon analytics-users-icon">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Charts -->
+    <div class="analytics-charts-grid">
+
+        <!-- Ticket Status Chart -->
+        <div class="analytics-chart-card">
+
+            <div class="analytics-chart-header">
+                <h3>Ticket Status Distribution</h3>
+                <p>Overview of tickets by current status</p>
+            </div>
+
+            <div class="analytics-chart-container">
+                <canvas id="ticketStatusChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- Ticket Priority Chart -->
+        <div class="analytics-chart-card">
+
+            <div class="analytics-chart-header">
+                <h3>Ticket Priority Analysis</h3>
+                <p>Distribution of support tickets by priority</p>
+            </div>
+
+            <div class="analytics-chart-container">
+                <canvas id="ticketPriorityChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- Monthly Ticket Trend -->
+        <div class="analytics-chart-card full-width">
+
+            <div class="analytics-chart-header">
+                <h3>Monthly Ticket Trend</h3>
+                <p>Ticket creation activity during the last six months</p>
+            </div>
+
+            <div class="analytics-chart-container">
+                <canvas id="monthlyTicketChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- User Distribution Chart -->
+        <div class="analytics-chart-card full-width">
+
+            <div class="analytics-chart-header">
+                <h3>User Distribution</h3>
+                <p>Registered users grouped by account role</p>
+            </div>
+
+            <div class="analytics-chart-container">
+                <canvas id="userDistributionChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ status_labels|json_script:"status-labels-data" }}
+{{ status_data|json_script:"status-values-data" }}
+
+{{ priority_labels|json_script:"priority-labels-data" }}
+{{ priority_data|json_script:"priority-values-data" }}
+
+{{ monthly_labels|json_script:"monthly-labels-data" }}
+{{ monthly_data|json_script:"monthly-values-data" }}
+
+{{ user_labels|json_script:"user-labels-data" }}
+{{ user_data|json_script:"user-values-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const getData = (id) => JSON.parse(
+        document.getElementById(id).textContent
+    );
+
+    const statusLabels = getData("status-labels-data");
+    const statusValues = getData("status-values-data");
+
+    const priorityLabels = getData("priority-labels-data");
+    const priorityValues = getData("priority-values-data");
+
+    const monthlyLabels = getData("monthly-labels-data");
+    const monthlyValues = getData("monthly-values-data");
+
+    const userLabels = getData("user-labels-data");
+    const userValues = getData("user-values-data");
+
+    Chart.defaults.color = "#9baac0";
+    Chart.defaults.font.family = "Inter, Segoe UI, sans-serif";
+
+    // Ticket Status Doughnut
+    new Chart(document.getElementById("ticketStatusChart"), {
+        type: "doughnut",
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusValues,
+                backgroundColor: [
+                    "#4f8cff",
+                    "#f5b84b",
+                    "#35c98b"
+                ],
+                borderColor: "#111b2d",
+                borderWidth: 4,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        padding: 18,
+                        usePointStyle: true,
+                        pointStyle: "circle"
+                    }
+                }
+            }
+        }
+    });
+
+    // Ticket Priority Bar
+    new Chart(document.getElementById("ticketPriorityChart"), {
+        type: "bar",
+        data: {
+            labels: priorityLabels,
+            datasets: [{
+                label: "Tickets",
+                data: priorityValues,
+                backgroundColor: [
+                    "#35c98b",
+                    "#4f8cff",
+                    "#f5b84b",
+                    "#f16b76"
+                ],
+                borderRadius: 7,
+                borderSkipped: false,
+                maxBarThickness: 48
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    border: {
+                        display: false
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    },
+                    grid: {
+                        color: "rgba(255,255,255,0.05)"
+                    },
+                    border: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Monthly Ticket Trend
+    new Chart(document.getElementById("monthlyTicketChart"), {
+        type: "line",
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: "Tickets Created",
+                data: monthlyValues,
+                borderColor: "#4f8cff",
+                backgroundColor: "rgba(79,140,255,0.12)",
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: "#4f8cff",
+                pointBorderColor: "#111b2d",
+                pointBorderWidth: 3,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    border: {
+                        display: false
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    },
+                    grid: {
+                        color: "rgba(255,255,255,0.05)"
+                    },
+                    border: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // User Distribution Doughnut
+    new Chart(document.getElementById("userDistributionChart"), {
+        type: "doughnut",
+        data: {
+            labels: userLabels,
+            datasets: [{
+                data: userValues,
+                backgroundColor: [
+                    "#4f8cff",
+                    "#35c6e8",
+                    "#8978ff"
+                ],
+                borderColor: "#111b2d",
+                borderWidth: 4,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        padding: 18,
+                        usePointStyle: true,
+                        pointStyle: "circle"
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,312 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block title %}Admin Dashboard | ITResolve AI{% endblock %}
+
+{% block dashboard_active %}active{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your IT support system{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-overview">
+
+    <!-- ================= USER STATISTICS ================= -->
+    <div class="dashboard-stats-grid">
+
+        <div class="dashboard-stat-card">
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">Total Users</span>
+                <h2>{{ total_users }}</h2>
+                <p>Registered users in the system</p>
+            </div>
+            <div class="dashboard-stat-icon users-icon">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">Employees</span>
+                <h2>{{ total_employees }}</h2>
+                <p>Employee accounts</p>
+            </div>
+            <div class="dashboard-stat-icon employees-icon">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">IT Agents</span>
+                <h2>{{ total_agents }}</h2>
+                <p>Support team members</p>
+            </div>
+            <div class="dashboard-stat-icon agents-icon">
+                <i class="fas fa-headset"></i>
+            </div>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="dashboard-stat-info">
+                <span class="dashboard-stat-label">Administrators</span>
+                <h2>{{ total_admins }}</h2>
+                <p>System administrators</p>
+            </div>
+            <div class="dashboard-stat-icon admins-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= TICKET OVERVIEW ================= -->
+    <div class="dashboard-section">
+
+        <div class="dashboard-section-header">
+            <h3>Ticket Overview</h3>
+            <p>Current status of all support tickets</p>
+        </div>
+
+        <div class="ticket-stats-grid">
+
+            <div class="ticket-stat-card total-tickets-card">
+                <div class="ticket-stat-top">
+                    <span>Total Tickets</span>
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <h2>{{ total_tickets }}</h2>
+                <p>All tickets created</p>
+            </div>
+
+            <div class="ticket-stat-card open-tickets-card">
+                <div class="ticket-stat-top">
+                    <span>Open Tickets</span>
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h2>{{ open_tickets }}</h2>
+                <p>Awaiting support</p>
+            </div>
+
+            <div class="ticket-stat-card progress-tickets-card">
+                <div class="ticket-stat-top">
+                    <span>In Progress</span>
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <h2>{{ in_progress_tickets }}</h2>
+                <p>Currently being handled</p>
+            </div>
+
+            <div class="ticket-stat-card resolved-tickets-card">
+                <div class="ticket-stat-top">
+                    <span>Resolved Tickets</span>
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>{{ resolved_tickets }}</h2>
+                <p>Successfully resolved</p>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================= RECENT TICKETS ================= -->
+    <div class="dashboard-section recent-tickets-section">
+
+        <div class="dashboard-section-header">
+            <div>
+                <h3>Recent Tickets</h3>
+                <p>Latest support tickets submitted to the system</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrapper recent-tickets-table-wrapper">
+
+            {% if recent_tickets %}
+
+                <table class="admin-table recent-tickets-table">
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Subject</th>
+                            <th>Employee</th>
+                            <th>Assigned Agent</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for ticket in recent_tickets %}
+                        <tr>
+                            <td>
+                                <span class="recent-ticket-id">
+                                    #{{ ticket.uuid|stringformat:"s"|slice:":8" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="recent-ticket-subject">
+                                    <strong>{{ ticket.title|truncatechars:35 }}</strong>
+                                    <small>{{ ticket.category }}</small>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="recent-ticket-user">
+                                    {% if ticket.created_by.get_full_name %}
+                                        {{ ticket.created_by.get_full_name }}
+                                    {% else %}
+                                        {{ ticket.created_by.username }}
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if ticket.assigned_to %}
+                                    {% if ticket.assigned_to.get_full_name %}
+                                        {{ ticket.assigned_to.get_full_name }}
+                                    {% else %}
+                                        {{ ticket.assigned_to.username }}
+                                    {% endif %}
+                                {% else %}
+                                    <span class="recent-ticket-unassigned">Unassigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="admin-badge priority-{{ ticket.priority|lower }}">
+                                    {{ ticket.get_priority_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="admin-badge status-{{ ticket.status|lower }}">
+                                    {{ ticket.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="recent-ticket-date">
+                                    {{ ticket.created_at|date:"M d, Y" }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            {% else %}
+
+                <div class="admin-empty-state recent-tickets-empty">
+                    <div class="admin-empty-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <h4>No tickets yet</h4>
+                    <p>New support tickets will appear here when employees submit them.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- ================= RECENT ACTIVITY ================= -->
+    <div class="dashboard-section recent-activity-section">
+
+        <div class="dashboard-section-header">
+            <div>
+                <h3>Recent Activity</h3>
+                <p>Latest activity across your IT support system</p>
+            </div>
+        </div>
+
+        <div class="recent-activity-container">
+
+            {% if recent_activities %}
+
+                <div class="recent-activity-list">
+
+                    {% for activity in recent_activities %}
+
+                        <div class="recent-activity-item">
+
+                            <div class="recent-activity-icon
+                                {% if activity.type == 'ticket_created' %}
+                                    activity-created
+                                {% elif activity.type == 'ticket_resolved' %}
+                                    activity-resolved
+                                {% elif activity.type == 'message' %}
+                                    activity-message
+                                {% endif %}">
+
+                                {% if activity.type == "ticket_created" %}
+                                    <i class="fas fa-plus-circle"></i>
+                                {% elif activity.type == "ticket_resolved" %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif activity.type == "message" %}
+                                    <i class="fas fa-comment"></i>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="recent-activity-details">
+
+                                <div class="recent-activity-top">
+                                    <h4>{{ activity.title }}</h4>
+                                    <span class="recent-activity-time">
+                                        {{ activity.timestamp|date:"M d, Y · h:i A" }}
+                                    </span>
+                                </div>
+
+                                <p class="recent-activity-description">
+                                    {{ activity.description|truncatechars:120 }}
+                                </p>
+
+                                <div class="recent-activity-meta">
+                                    <span class="recent-activity-user">
+                                        <i class="fas fa-user"></i>
+
+                                        {% if activity.user.get_full_name %}
+                                            {{ activity.user.get_full_name }}
+                                        {% else %}
+                                            {{ activity.user.username }}
+                                        {% endif %}
+                                    </span>
+
+                                    <span class="recent-activity-ticket">
+                                        Ticket #{{ activity.ticket_uuid|stringformat:"s"|slice:":8" }}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="admin-empty-state recent-activity-empty">
+                    <div class="admin-empty-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h4>No recent activity</h4>
+                    <p>System activity will appear here as users interact with ITResolve AI.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

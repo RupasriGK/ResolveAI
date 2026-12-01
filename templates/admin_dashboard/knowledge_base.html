@@ -1,0 +1,821 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block content %}
+<div class="kb-page">
+
+    <!-- Page Header -->
+    <div class="kb-page-header">
+        <div>
+            <h1>Knowledge Base</h1>
+            <p>Manage IT knowledge articles and troubleshooting guides.</p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="kb-stats-grid">
+
+        <div class="kb-stat-card">
+            <div class="kb-stat-icon total">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="kb-stat-info">
+                <span class="kb-stat-label">Total Articles</span>
+                <h3>{{ total_articles }}</h3>
+            </div>
+        </div>
+
+        <div class="kb-stat-card">
+            <div class="kb-stat-icon published">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="kb-stat-info">
+                <span class="kb-stat-label">Published</span>
+                <h3>{{ published_articles }}</h3>
+            </div>
+        </div>
+
+        <div class="kb-stat-card">
+            <div class="kb-stat-icon draft">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div class="kb-stat-info">
+                <span class="kb-stat-label">Drafts</span>
+                <h3>{{ draft_articles }}</h3>
+            </div>
+        </div>
+
+        <div class="kb-stat-card">
+            <div class="kb-stat-icon archived">
+                <i class="fas fa-archive"></i>
+            </div>
+            <div class="kb-stat-info">
+                <span class="kb-stat-label">Archived</span>
+                <h3>{{ archived_articles }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Articles Section -->
+    <div class="kb-content-card">
+
+        <div class="kb-content-header">
+            <div>
+                <h2>Knowledge Articles</h2>
+                <p>Browse and manage your knowledge articles.</p>
+            </div>
+
+            <a href="{% url 'admin_dashboard:create_knowledge_article' %}"
+            class="kb-create-article-btn">
+                <i class="fas fa-plus"></i>
+                Create Article
+            </a>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" class="kb-filter-form">
+
+            <div class="kb-search-wrapper">
+                <i class="fas fa-search"></i>
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search articles..."
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <select name="status" class="kb-filter-select">
+                <option value="">All Statuses</option>
+
+                <option value="DRAFT"
+                    {% if status_filter == "DRAFT" %}selected{% endif %}>
+                    Draft
+                </option>
+
+                <option value="PUBLISHED"
+                    {% if status_filter == "PUBLISHED" %}selected{% endif %}>
+                    Published
+                </option>
+
+                <option value="ARCHIVED"
+                    {% if status_filter == "ARCHIVED" %}selected{% endif %}>
+                    Archived
+                </option>
+            </select>
+
+            <select name="category" class="kb-filter-select">
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+                    <option value="{{ category.id }}"
+                        {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="kb-filter-btn">
+                <i class="fas fa-filter"></i>
+                Filter
+            </button>
+
+            <a href="{% url 'admin_dashboard:knowledge_base' %}"
+               class="kb-reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <!-- Table -->
+        <div class="kb-table-wrapper">
+            <table class="kb-table">
+
+                <thead>
+                    <tr>
+                        <th>Article</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Author</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for article in articles %}
+
+                    <tr>
+
+                        <!-- Article -->
+                        <td class="kb-article-cell">
+                            <div class="kb-article-title">
+                                {{ article.title }}
+                            </div>
+
+                            <div class="kb-article-summary">
+                                {% if article.summary %}
+                                    {{ article.summary|truncatechars:90 }}
+                                {% else %}
+                                    {{ article.content|striptags|truncatechars:90 }}
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Category -->
+                        <td>
+                            <span class="kb-category-badge">
+                                {{ article.category.name }}
+                            </span>
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            <span class="kb-status-badge {{ article.status|lower }}">
+                                {% if article.status == "PUBLISHED" %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif article.status == "DRAFT" %}
+                                    <i class="fas fa-pencil-alt"></i>
+                                {% else %}
+                                    <i class="fas fa-archive"></i>
+                                {% endif %}
+                                {{ article.get_status_display }}
+                            </span>
+                        </td>
+
+                        <!-- Author -->
+                        <td>
+                            <div class="kb-author">
+                                {% if article.created_by %}
+                                    {{ article.created_by.username }}
+                                {% else %}
+                                    <span class="kb-muted">Unknown</span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Updated -->
+                        <td>
+                            <span class="kb-date">
+                                {{ article.updated_at|date:"M d, Y" }}
+                            </span>
+                            <span class="kb-time">
+                                {{ article.updated_at|date:"h:i A" }}
+                            </span>
+                        </td>
+
+                        <!-- Actions -->
+                        <td>
+                            <div class="kb-actions">
+                                <a href="{% url 'admin_dashboard:view_knowledge_article' article.id %}"
+                                class="kb-action-btn"
+                                title="View Article">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                <a href="{% url 'admin_dashboard:edit_knowledge_article' article.id %}"
+                                class="kb-action-btn"
+                                title="Edit Article">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                <form method="POST"
+                                    action="{% url 'admin_dashboard:delete_knowledge_article' article.id %}"
+                                    class="kb-delete-form"
+                                    onsubmit="return confirm('Are you sure you want to delete this knowledge article? This action cannot be undone.');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="kb-action-btn kb-delete-btn"
+                                            title="Delete Article">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+
+                                </form>
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="kb-empty-cell">
+                            <div class="kb-empty-state">
+                                <i class="fas fa-book-open"></i>
+                                <h3>No articles found</h3>
+                                <p>
+                                    No knowledge articles match your search or filters.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="kb-table-footer">
+            <span>
+                Showing {{ articles|length }} article{{ articles|length|pluralize }}
+            </span>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ======================================
+   KNOWLEDGE BASE PAGE
+====================================== */
+
+.kb-page {
+    color: #edf3fb;
+}
+
+/* Header */
+
+.kb-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.kb-page-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.kb-page-header p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Statistics */
+
+.kb-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.kb-stat-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: transform 0.25s, border-color 0.25s;
+}
+
+.kb-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #344762;
+}
+
+.kb-stat-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.kb-stat-icon.total {
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+}
+
+.kb-stat-icon.published {
+    background: rgba(53, 201, 139, 0.12);
+    color: #35c98b;
+}
+
+.kb-stat-icon.draft {
+    background: rgba(245, 184, 75, 0.12);
+    color: #f5b84b;
+}
+
+.kb-stat-icon.archived {
+    background: rgba(137, 120, 255, 0.12);
+    color: #8978ff;
+}
+
+.kb-stat-info {
+    min-width: 0;
+}
+
+.kb-stat-label {
+    display: block;
+    color: #9baac0;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.kb-stat-info h3 {
+    color: #edf3fb;
+    font-size: 23px;
+    margin: 0;
+    font-weight: 700;
+}
+
+/* Main Card */
+
+.kb-content-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.kb-content-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #223149;
+}
+
+.kb-content-header h2 {
+    color: #edf3fb;
+    font-size: 17px;
+    margin: 0 0 6px;
+}
+
+.kb-content-header p {
+    color: #9baac0;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Filters */
+
+.kb-filter-form {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #223149;
+}
+
+.kb-search-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+}
+
+.kb-search-wrapper i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6f819b;
+    font-size: 13px;
+}
+
+.kb-search-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 42px;
+    background: #0b1120;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    padding: 0 14px 0 38px;
+    color: #edf3fb;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.25s;
+}
+
+.kb-search-wrapper input:focus {
+    border-color: #4f8cff;
+}
+
+.kb-search-wrapper input::placeholder {
+    color: #6f819b;
+}
+
+.kb-filter-select {
+    height: 42px;
+    min-width: 150px;
+    background: #0b1120;
+    color: #edf3fb;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+}
+
+.kb-filter-select:focus {
+    border-color: #4f8cff;
+}
+
+.kb-filter-btn,
+.kb-reset-btn {
+    height: 42px;
+    padding: 0 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.kb-filter-btn {
+    background: #4f8cff;
+    border: 1px solid #4f8cff;
+    color: #fff;
+}
+
+.kb-filter-btn:hover {
+    background: #3675eb;
+}
+
+.kb-reset-btn {
+    background: transparent;
+    color: #9baac0;
+    border: 1px solid #223149;
+}
+
+.kb-reset-btn:hover {
+    background: #172338;
+    color: #edf3fb;
+}
+
+/* Table */
+
+.kb-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.kb-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.kb-table thead {
+    background: #0e1728;
+}
+
+.kb-table th {
+    color: #9baac0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #223149;
+    white-space: nowrap;
+}
+
+.kb-table td {
+    padding: 17px 18px;
+    border-bottom: 1px solid #1d2a3e;
+    vertical-align: middle;
+}
+
+.kb-table tbody tr {
+    transition: background 0.2s;
+}
+
+.kb-table tbody tr:hover {
+    background: #142035;
+}
+
+.kb-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Article */
+
+.kb-article-cell {
+    min-width: 240px;
+    max-width: 370px;
+}
+
+.kb-article-title {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.kb-article-summary {
+    color: #8495ad;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Category */
+
+.kb-category-badge {
+    display: inline-block;
+    padding: 6px 9px;
+    background: rgba(79, 140, 255, 0.09);
+    border: 1px solid rgba(79, 140, 255, 0.18);
+    border-radius: 6px;
+    color: #79a8ff;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* Status */
+
+.kb-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kb-status-badge.published {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.10);
+}
+
+.kb-status-badge.draft {
+    color: #f5b84b;
+    background: rgba(245, 184, 75, 0.10);
+}
+
+.kb-status-badge.archived {
+    color: #9b8cff;
+    background: rgba(137, 120, 255, 0.10);
+}
+
+/* Author */
+
+.kb-author {
+    color: #c5d1e0;
+    font-size: 12px;
+}
+
+.kb-muted {
+    color: #6f819b;
+}
+
+/* Dates */
+
+.kb-date,
+.kb-time {
+    display: block;
+    white-space: nowrap;
+}
+
+.kb-date {
+    color: #c5d1e0;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.kb-time {
+    color: #6f819b;
+    font-size: 10px;
+}
+
+/* Actions */
+
+.kb-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.kb-action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #172338;
+    border: 1px solid #223149;
+    color: #4f8cff;
+    cursor: pointer;
+    opacity: 1;
+    text-decoration: none;
+    transition: 0.25s;
+}
+
+.kb-action-btn:hover {
+    background: #223149;
+    border-color: #4f8cff;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.kb-action-btn:disabled {
+    color: #6f819b;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Empty state */
+
+.kb-empty-cell {
+    padding: 0 !important;
+}
+
+.kb-empty-state {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.kb-empty-state > i {
+    font-size: 36px;
+    color: #42536c;
+    margin-bottom: 16px;
+}
+
+.kb-empty-state h3 {
+    color: #edf3fb;
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.kb-empty-state p {
+    color: #8495ad;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Footer */
+
+.kb-table-footer {
+    padding: 15px 24px;
+    border-top: 1px solid #223149;
+    color: #8495ad;
+    font-size: 11px;
+}
+
+.kb-content-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.kb-create-article-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: #4f8cff;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.25s;
+}
+
+.kb-create-article-btn:hover {
+    background: #3675eb;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+    .kb-content-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .kb-create-article-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.kb-delete-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.kb-delete-btn {
+    color: #f16b76;
+}
+
+.kb-delete-btn:hover {
+    background: rgba(241, 107, 118, 0.12);
+    border-color: #f16b76;
+    color: #ff8b95;
+}
+
+/* Responsive */
+
+@media (max-width: 1200px) {
+    .kb-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .kb-page-header {
+        align-items: flex-start;
+    }
+
+    .kb-filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .kb-search-wrapper {
+        min-width: 100%;
+    }
+
+    .kb-filter-select,
+    .kb-filter-btn,
+    .kb-reset-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .kb-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kb-stat-card {
+        padding: 16px;
+    }
+
+    .kb-content-header,
+    .kb-filter-form {
+        padding: 17px;
+    }
+}
+
+</style>
+{% endblock %}

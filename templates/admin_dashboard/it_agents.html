@@ -1,0 +1,439 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block title %}IT Agent Management | ITResolve AI{% endblock %}
+{% block agents_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.agents-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.agents-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.agents-stat-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.agents-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.agents-stat-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.agents-icon-blue {
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+}
+
+.agents-icon-green {
+    background: rgba(53, 201, 139, 0.12);
+    color: #35c98b;
+}
+
+.agents-icon-red {
+    background: rgba(241, 107, 118, 0.12);
+    color: #f16b76;
+}
+
+.agents-icon-purple {
+    background: rgba(137, 120, 255, 0.12);
+    color: #8978ff;
+}
+
+.agents-stat-card h3 {
+    color: #9baac0;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0 0 8px;
+}
+
+.agents-stat-card .stat-value {
+    color: #edf3fb;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.agents-table-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.agents-table-header {
+    padding: 22px;
+    border-bottom: 1px solid #223149;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.agents-table-header h2 {
+    color: #edf3fb;
+    font-size: 17px;
+    margin: 0 0 6px;
+}
+
+.agents-table-header p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.agents-table-wrapper {
+    overflow-x: auto;
+}
+
+.agents-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+.agents-table th {
+    text-align: left;
+    padding: 14px 18px;
+    background: #0d1424;
+    color: #6f819b;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.agents-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #223149;
+    color: #9baac0;
+    font-size: 13px;
+}
+
+.agents-table tbody tr:hover {
+    background: #172338;
+}
+
+.agents-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.agent-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 190px;
+}
+
+.agent-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f8cff, #35c6e8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.agent-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.agent-user-info strong {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.agent-user-info span {
+    color: #6f819b;
+    font-size: 12px;
+}
+
+.agent-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.agent-status-active {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.12);
+}
+
+.agent-status-inactive {
+    color: #f16b76;
+    background: rgba(241, 107, 118, 0.12);
+}
+
+.agent-workload {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.agent-workload strong {
+    color: #edf3fb;
+    font-size: 15px;
+}
+
+.agent-workload span {
+    color: #6f819b;
+    font-size: 11px;
+}
+
+.agent-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: #172338;
+    border: 1px solid #223149;
+    color: #4f8cff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.agent-view-btn:hover {
+    background: #223149;
+    color: #edf3fb;
+}
+
+.agents-empty {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.agents-empty i {
+    font-size: 35px;
+    color: #6f819b;
+    margin-bottom: 15px;
+}
+
+.agents-empty h3 {
+    color: #edf3fb;
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.agents-empty p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+@media (max-width: 1200px) {
+    .agents-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .agents-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .agents-stat-card {
+        padding: 18px;
+    }
+
+    .agents-table-header {
+        padding: 18px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block page_title %}IT Agent Management{% endblock %}
+{% block page_subtitle %}Manage IT support agents and monitor their workload{% endblock %}
+
+{% block content %}
+<div class="agents-page">
+
+    <!-- Statistics -->
+    <div class="agents-stats">
+
+        <div class="agents-stat-card">
+            <div class="agents-stat-top">
+                <div class="agents-stat-icon agents-icon-blue">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <h3>Total IT Agents</h3>
+            <div class="stat-value">{{ total_agents }}</div>
+        </div>
+
+        <div class="agents-stat-card">
+            <div class="agents-stat-top">
+                <div class="agents-stat-icon agents-icon-green">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+            <h3>Active Agents</h3>
+            <div class="stat-value">{{ active_agents }}</div>
+        </div>
+
+        <div class="agents-stat-card">
+            <div class="agents-stat-top">
+                <div class="agents-stat-icon agents-icon-red">
+                    <i class="fas fa-user-slash"></i>
+                </div>
+            </div>
+            <h3>Inactive Agents</h3>
+            <div class="stat-value">{{ inactive_agents }}</div>
+        </div>
+
+        <div class="agents-stat-card">
+            <div class="agents-stat-top">
+                <div class="agents-stat-icon agents-icon-purple">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+            </div>
+            <h3>Assigned Tickets</h3>
+            <div class="stat-value">{{ total_assigned_tickets }}</div>
+        </div>
+
+    </div>
+
+    <!-- Agents Table -->
+    <div class="agents-table-card">
+
+        <div class="agents-table-header">
+            <div>
+                <h2>IT Support Agents</h2>
+                <p>View agents, account status and assigned ticket workload.</p>
+            </div>
+        </div>
+
+        <div class="agents-table-wrapper">
+
+            <table class="agents-table">
+
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        <th>Email</th>
+                        <th>Account Status</th>
+                        <th>Assigned Tickets</th>
+                        <th>Joined Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for agent in agents %}
+                    <tr>
+
+                        <td>
+                            <div class="agent-user">
+                                <div class="agent-avatar">
+                                    {{ agent.username|first|upper }}
+                                </div>
+
+                                <div class="agent-user-info">
+                                    <strong>
+                                        {% if agent.first_name or agent.last_name %}
+                                            {{ agent.first_name }} {{ agent.last_name }}
+                                        {% else %}
+                                            {{ agent.username }}
+                                        {% endif %}
+                                    </strong>
+                                    <span>@{{ agent.username }}</span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>{{ agent.email|default:"—" }}</td>
+
+                        <td>
+                            {% if agent.is_active %}
+                                <span class="agent-status agent-status-active">
+                                    <i class="fas fa-circle"></i>
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="agent-status agent-status-inactive">
+                                    <i class="fas fa-circle"></i>
+                                    Inactive
+                                </span>
+                            {% endif %}
+        </td>
+
+                        <td>
+                            <div class="agent-workload">
+                                <strong>{{ agent.total_assigned_tickets|default:0 }}</strong>
+                                <span>Tickets assigned</span>
+                            </div>
+                        </td>
+
+                        <td>{{ agent.date_joined|date:"M d, Y" }}</td>
+
+                        <td>
+                            <a href="{% url 'admin_dashboard:agent_detail' agent.id %}"
+                               class="agent-view-btn">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="agents-empty">
+                                <i class="fas fa-users"></i>
+                                <h3>No IT Agents Found</h3>
+                                <p>There are currently no IT Agents registered in the system.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

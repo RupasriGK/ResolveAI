@@ -100,7 +100,7 @@ def login_view(request):
                 return redirect("knowledge:category_list")
 
             elif user.role == User.Role.ADMIN:
-                return redirect("admin:index")
+                return redirect("admin_dashboard:admin_dashboard")
 
             logout(request)
             messages.error(request, "Your account has an invalid role.")

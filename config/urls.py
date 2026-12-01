@@ -12,4 +12,6 @@ urlpatterns = [
     path("knowledge/", include("knowledge.urls")),
 
     path("tickets/", include("tickets.urls")),
+
+    path("admin-dashboard/", include("admin_dashboard.urls")),
 ]

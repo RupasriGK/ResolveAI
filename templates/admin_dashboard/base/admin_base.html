@@ -1,0 +1,185 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Admin Dashboard | ITResolve AI{% endblock %}</title>
+
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+
+        <!-- Brand -->
+        <div class="admin-sidebar-brand">
+            <div class="admin-brand-icon">IT</div>
+            <div class="admin-brand-text">
+                <h2>ITResolve <span>AI</span></h2>
+                <p>Administration</p>
+            </div>
+        </div>
+
+        <!-- Admin Profile -->
+        <div class="admin-sidebar-profile">
+            <div class="admin-profile-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="admin-profile-info">
+                <h4>{{ request.user.username }}</h4>
+                <span>Administrator</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="admin-sidebar-nav">
+
+            <div class="admin-nav-label">MAIN MENU</div>
+
+            <a href="{% url 'admin_dashboard:admin_dashboard' %}" class="admin-nav-link {% block dashboard_active %}{% endblock %}">
+                <span class="admin-nav-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="admin-nav-label">MANAGEMENT</div>
+
+            <a href="{% url 'admin_dashboard:users' %}" class="admin-nav-link {% block users_active %}{% endblock %}">
+                <span class="admin-nav-icon">♙</span>
+                <span>User Management</span>
+            </a>
+
+            <a href="{% url 'admin_dashboard:it_agents' %}" class="admin-nav-link {% block agents_active %}{% endblock %}">
+                <span class="admin-nav-icon">♧</span>
+                <span>IT Agent Management</span>
+            </a>
+
+            <a href="{% url 'admin_dashboard:all_tickets' %}" class="admin-nav-link {% block tickets_active %}{% endblock %}">
+                <span class="admin-nav-icon">▤</span>
+                <span>All Tickets</span>
+            </a>
+
+            <div class="admin-nav-label">KNOWLEDGE</div>
+
+            <a href="{% url 'admin_dashboard:knowledge_base' %}" class="admin-nav-link {% block knowledge_active %}{% endblock %}">
+                <span class="admin-nav-icon">▣</span>
+                <span>Knowledge Base</span>
+            </a>
+
+            <div class="admin-nav-label">INSIGHTS</div>
+
+            <a href="{% url 'admin_dashboard:analytics' %}" class="admin-nav-link {% block analytics_active %}{% endblock %}">
+                <span class="admin-nav-icon">▥</span>
+                <span>Analytics & Reports</span>
+            </a>
+
+            <a href="#" class="admin-nav-link {% block activity_active %}{% endblock %}">
+                <span class="admin-nav-icon">◷</span>
+                <span>Activity Logs</span>
+            </a>
+
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="admin-sidebar-footer">
+
+            <div class="admin-sidebar-footer-info">
+                <div class="admin-footer-icon">⚙</div>
+                <div>
+                    <strong>ITResolve AI</strong>
+                    <small>Admin Console</small>
+                </div>
+            </div>
+
+            <!-- Logout -->
+            <form method="post" action="{% url 'logout' %}" class="admin-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="admin-logout-link">
+                    <span>↪</span>
+                    <span>Logout</span>
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Area -->
+    <div class="admin-main">
+
+        <!-- Header -->
+        <header class="admin-header">
+
+            <div class="admin-header-left">
+
+                <button type="button" class="admin-menu-toggle" id="adminMenuToggle">
+                    ☰
+                </button>
+
+                <div class="admin-header-heading">
+                    <h1>{% block page_title %}Dashboard Overview{% endblock %}</h1>
+                    <p>{% block page_subtitle %}Monitor and manage your IT support system{% endblock %}</p>
+                </div>
+
+            </div>
+
+            <div class="admin-header-right">
+
+                <div class="admin-header-user">
+                    <div class="admin-header-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="admin-header-user-info">
+                        <strong>{{ request.user.username }}</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- Page Content -->
+        <main class="admin-content">
+
+            <!-- Django Messages -->
+            {% if messages %}
+                <div class="admin-messages">
+                    {% for message in messages %}
+                        <div class="admin-message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Admin Sidebar JavaScript -->
+{% block extra_js %}
+<script src="{% static 'js/admin-sidebar.js' %}"></script>
+{% endblock %}
+
+</body>
+</html>

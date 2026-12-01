@@ -1,0 +1,391 @@
+```html
+{% extends "admin_dashboard/base/admin_base.html" %}
+
+{% block content %}
+<div class="create-kb-page">
+
+    <!-- Header -->
+    <div class="create-kb-header">
+        <div>
+            <a href="{% url 'admin_dashboard:knowledge_base' %}"
+               class="create-kb-back">
+                <i class="fas fa-arrow-left"></i>
+                Back to Knowledge Base
+            </a>
+
+            <h1>Create Knowledge Article</h1>
+            <p>Create a new IT knowledge article for your support knowledge base.</p>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="create-kb-card">
+
+        <div class="create-kb-card-header">
+            <i class="fas fa-file-alt"></i>
+            <div>
+                <h2>Article Information</h2>
+                <p>Enter the details of your knowledge article.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{% url 'admin_dashboard:create_knowledge_article' %}">
+
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div class="create-kb-form-group">
+                <label for="article-title">
+                    Article Title <span class="required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="article-title"
+                    name="title"
+                    maxlength="255"
+                    placeholder="e.g. How to reset your Windows password"
+                    value="{{ request.POST.title|default:'' }}"
+                    required
+                >
+            </div>
+
+            <!-- Category and Status -->
+            <div class="create-kb-form-row">
+
+                <div class="create-kb-form-group">
+                    <label for="article-category">
+                        Category <span class="required">*</span>
+                    </label>
+
+                    <select id="article-category" name="category" required>
+                        <option value="">Select Category</option>
+
+                        {% for category in categories %}
+                            <option value="{{ category.id }}"
+                                {% if request.POST.category == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="create-kb-form-group">
+                    <label for="article-status">
+                        Article Status
+                    </label>
+
+                    <select id="article-status" name="status">
+                        <option value="DRAFT"
+                            {% if request.POST.status == "DRAFT" or not request.POST.status %}selected{% endif %}>
+                            Draft
+                        </option>
+
+                        <option value="PUBLISHED"
+                            {% if request.POST.status == "PUBLISHED" %}selected{% endif %}>
+                            Published
+                        </option>
+
+                        <option value="ARCHIVED"
+                            {% if request.POST.status == "ARCHIVED" %}selected{% endif %}>
+                            Archived
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Summary -->
+            <div class="create-kb-form-group">
+                <label for="article-summary">Summary</label>
+
+                <textarea
+                    id="article-summary"
+                    name="summary"
+                    rows="3"
+                    placeholder="Write a short summary of this article..."
+                >{{ request.POST.summary|default:'' }}</textarea>
+
+                <small>
+                    A brief summary helps employees understand what this article covers.
+                </small>
+            </div>
+
+            <!-- Content -->
+            <div class="create-kb-form-group">
+                <label for="article-content">
+                    Article Content <span class="required">*</span>
+                </label>
+
+                <textarea
+                    id="article-content"
+                    name="content"
+                    rows="12"
+                    placeholder="Write the complete troubleshooting guide or solution here..."
+                    required
+                >{{ request.POST.content|default:'' }}</textarea>
+
+                <small>
+                    Include clear steps, troubleshooting instructions, and solutions.
+                </small>
+            </div>
+
+            <!-- Actions -->
+            <div class="create-kb-form-actions">
+
+                <a href="{% url 'admin_dashboard:knowledge_base' %}"
+                   class="create-kb-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="create-kb-submit-btn">
+                    <i class="fas fa-save"></i>
+                    Create Article
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* =====================================
+   CREATE KNOWLEDGE ARTICLE
+===================================== */
+
+.create-kb-page {
+    color: #edf3fb;
+    max-width: 1000px;
+}
+
+/* Header */
+
+.create-kb-header {
+    margin-bottom: 25px;
+}
+
+.create-kb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #9baac0;
+    font-size: 12px;
+    text-decoration: none;
+    margin-bottom: 18px;
+    transition: color 0.2s;
+}
+
+.create-kb-back:hover {
+    color: #4f8cff;
+}
+
+.create-kb-header h1 {
+    font-size: 24px;
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.create-kb-header p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Card */
+
+.create-kb-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.create-kb-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 25px;
+    border-bottom: 1px solid #223149;
+}
+
+.create-kb-card-header > i {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+    font-size: 16px;
+}
+
+.create-kb-card-header h2 {
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.create-kb-card-header p {
+    font-size: 12px;
+    color: #9baac0;
+    margin: 0;
+}
+
+/* Form */
+
+.create-kb-card form {
+    padding: 25px;
+}
+
+.create-kb-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.create-kb-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.create-kb-form-group label {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.create-kb-form-group .required {
+    color: #f16b76;
+}
+
+.create-kb-form-group input,
+.create-kb-form-group select,
+.create-kb-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0b1120;
+    color: #edf3fb;
+    border: 1px solid #223149;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.create-kb-form-group input,
+.create-kb-form-group select {
+    min-height: 44px;
+}
+
+.create-kb-form-group textarea {
+    resize: vertical;
+    line-height: 1.65;
+    min-height: 100px;
+}
+
+.create-kb-form-group input:focus,
+.create-kb-form-group select:focus,
+.create-kb-form-group textarea:focus {
+    border-color: #4f8cff;
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.10);
+}
+
+.create-kb-form-group input::placeholder,
+.create-kb-form-group textarea::placeholder {
+    color: #6f819b;
+}
+
+.create-kb-form-group small {
+    font-size: 11px;
+    color: #6f819b;
+}
+
+/* Form Actions */
+
+.create-kb-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #223149;
+    padding-top: 22px;
+    margin-top: 5px;
+}
+
+.create-kb-cancel-btn,
+.create-kb-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.create-kb-cancel-btn {
+    background: transparent;
+    border: 1px solid #223149;
+    color: #9baac0;
+}
+
+.create-kb-cancel-btn:hover {
+    background: #172338;
+    color: #edf3fb;
+}
+
+.create-kb-submit-btn {
+    background: #4f8cff;
+    border: 1px solid #4f8cff;
+    color: #ffffff;
+}
+
+.create-kb-submit-btn:hover {
+    background: #3675eb;
+    border-color: #3675eb;
+    transform: translateY(-1px);
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+    .create-kb-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .create-kb-card form {
+        padding: 18px;
+    }
+
+    .create-kb-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .create-kb-cancel-btn,
+    .create-kb-submit-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+</style>
+{% endblock %}
+```

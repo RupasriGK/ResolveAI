@@ -72,6 +72,8 @@ INSTALLED_APPS = [
 
     # Third-party applications
     'rest_framework',
+
+    'admin_dashboard',
 ]
 
 MIDDLEWARE = [
