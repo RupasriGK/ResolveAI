@@ -74,7 +74,7 @@
         </div>
 
         <!-- Filters -->
-        <form method="GET" class="kb-filter-form">
+        <form method="GET" class="kb-filter-form" id="knowledge-filter-form">
 
             <div class="kb-search-wrapper">
                 <i class="fas fa-search"></i>
@@ -122,7 +122,7 @@
             </button>
 
             <a href="{% url 'admin_dashboard:knowledge_base' %}"
-               class="kb-reset-btn">
+               class="kb-reset-btn" id="knowledge-filter-reset">
                 Reset
             </a>
 
@@ -143,7 +143,7 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="knowledge-articles-body">
 
                     {% for article in articles %}
 
@@ -258,6 +258,8 @@
 
                 </tbody>
             </table>
+
+            <div id="knowledge-pagination-container"></div>
         </div>
 
         <!-- Footer -->
@@ -771,6 +773,13 @@
     background: rgba(241, 107, 118, 0.12);
     border-color: #f16b76;
     color: #ff8b95;
+}
+
+
+/* Keep AJAX table layout consistent */
+.knowledge-articles-table {
+    width: 100%;
+    table-layout: fixed;
 }
 
 /* Responsive */

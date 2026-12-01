@@ -1806,3 +1806,164 @@ img {
     }
 
 }
+
+
+/* AJAX Knowledge Base table typography */
+#knowledge-articles-body td {
+    font-size: 14px;
+}
+
+#knowledge-articles-body .kb-article-info strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+#knowledge-articles-body .kb-article-info small {
+    display: block;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #9baac0;
+    margin-top: 4px;
+}
+
+#knowledge-articles-body .kb-status-badge {
+    font-size: 12px;
+}
+
+#knowledge-articles-body .kb-action-btn {
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   KNOWLEDGE BASE AJAX PAGINATION
+========================================== */
+
+#knowledge-pagination-container {
+    padding: 18px 24px;
+    border-top: 1px solid #223149;
+}
+
+.kb-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.kb-pagination-info {
+    font-size: 13px;
+    color: #9baac0;
+}
+
+.kb-pagination-info span {
+    margin-left: 6px;
+    color: #6f819b;
+}
+
+.kb-pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* All pagination buttons */
+.kb-page-btn {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border: 1px solid #223149;
+    border-radius: 8px;
+
+    background: #111b2d;
+    color: #9baac0;
+
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Hover */
+.kb-page-btn:hover:not(:disabled):not(.active) {
+    background: #172338;
+    border-color: #4f8cff;
+    color: #edf3fb;
+}
+
+/* Active page */
+.kb-page-btn.active {
+    background: #4f8cff;
+    border-color: #4f8cff;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(79, 140, 255, 0.2);
+}
+
+/* Disabled buttons */
+.kb-page-btn:disabled {
+    background: #0d1424;
+    border-color: #1b273a;
+    color: #52627a;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Focus accessibility */
+.kb-page-btn:focus-visible {
+    outline: 2px solid #4f8cff;
+    outline-offset: 2px;
+}
+
+/* Loading state */
+.kb-loading {
+    padding: 24px;
+    text-align: center;
+    color: #9baac0;
+    font-size: 14px;
+}
+
+/* Error state */
+.kb-error {
+    padding: 16px;
+    color: #f16b76;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Empty table state */
+.kb-empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: #9baac0;
+    font-size: 14px;
+}
+
+/* Responsive pagination */
+@media (max-width: 768px) {
+    .kb-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kb-pagination-buttons {
+        flex-wrap: wrap;
+    }
+
+    .kb-page-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+    }
+}

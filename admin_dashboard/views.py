@@ -1,6 +1,6 @@
 
 from datetime import date
-
+from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -8,9 +8,9 @@ from django.db.models import Q, Count
 from django.contrib import messages
 from accounts.models import User
 from tickets.models import Ticket, TicketMessage
-
+from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-
+from django.urls import reverse
 from knowledge.models import KnowledgeArticle, KnowledgeCategory
 
 
@@ -739,12 +739,90 @@ def admin_knowledge_base(request):
     # Categories
     categories = KnowledgeCategory.objects.all()
 
+    # -----------------------------------------
+    # AJAX PAGINATION
+    # -----------------------------------------
+
+    paginator = Paginator(articles, 10)
+
+    page_number = request.GET.get("page", 1)
+
+    page_obj = paginator.get_page(page_number)
+
+    # Handle AJAX request
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+
+        articles_data = []
+
+        for article in page_obj:
+
+            articles_data.append({
+                "id": str(article.id),
+                "title": article.title,
+                "summary": article.summary or "",
+                "category": article.category.name,
+                "status": article.get_status_display(),
+                "author": (
+                    article.created_by.username
+                    if article.created_by
+                    else "Unknown"
+                ),
+                "updated_at": article.updated_at.strftime("%b %d, %Y"),
+
+                "view_url": reverse(
+                    "admin_dashboard:view_knowledge_article",
+                    args=[article.id]
+                ),
+
+                "edit_url": reverse(
+                    "admin_dashboard:edit_knowledge_article",
+                    args=[article.id]
+                ),
+
+                "delete_url": reverse(
+                    "admin_dashboard:delete_knowledge_article",
+                    args=[article.id]
+                ),
+            })
+
+        return JsonResponse({
+            "articles": articles_data,
+
+            "pagination": {
+                "current_page": page_obj.number,
+                "total_pages": paginator.num_pages,
+                "has_previous": page_obj.has_previous(),
+                "has_next": page_obj.has_next(),
+
+                "previous_page": (
+                    page_obj.previous_page_number()
+                    if page_obj.has_previous()
+                    else None
+                ),
+
+                "next_page": (
+                    page_obj.next_page_number()
+                    if page_obj.has_next()
+                    else None
+                ),
+
+                "total_articles": paginator.count,
+            }
+        })
+
+    # -----------------------------------------
+    # NORMAL PAGE RENDERING
+    # -----------------------------------------
+
     context = {
-        "articles": articles,
+        "articles": page_obj,
+        "page_obj": page_obj,
+
         "categories": categories,
         "search_query": search_query,
         "status_filter": status_filter,
         "category_filter": category_filter,
+
         "total_articles": total_articles,
         "published_articles": published_articles,
         "draft_articles": draft_articles,
@@ -756,7 +834,6 @@ def admin_knowledge_base(request):
         "admin_dashboard/knowledge_base.html",
         context
     )
-
 
 from django.utils.text import slugify
 
