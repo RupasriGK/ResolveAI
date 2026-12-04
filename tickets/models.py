@@ -70,6 +70,32 @@ class Ticket(models.Model):
         blank=True
     )
 
+        # SLA policy assigned to this ticket
+    sla_policy = models.ForeignKey(
+        "SLAPolicy",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="tickets"
+    )
+
+    # SLA deadlines
+    response_deadline = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    resolution_deadline = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    # Actual first response time from IT agent
+    first_response_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -112,3 +138,73 @@ class TicketMessage(models.Model):
 
     def __str__(self):
         return f"Message from {self.sender} - Ticket {self.ticket.uuid}"
+
+
+
+class TicketFeedback(models.Model):
+
+    class Rating(models.IntegerChoices):
+        VERY_POOR = 1, "Very Poor"
+        POOR = 2, "Poor"
+        AVERAGE = 3, "Average"
+        GOOD = 4, "Good"
+        EXCELLENT = 5, "Excellent"
+
+    ticket = models.OneToOneField(
+        Ticket,
+        on_delete=models.CASCADE,
+        related_name="feedback"
+    )
+
+    employee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="ticket_feedback"
+    )
+
+    rating = models.PositiveSmallIntegerField(
+        choices=Rating.choices
+    )
+
+    comments = models.TextField(
+        blank=True,
+        default=""
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Ticket Feedback"
+        verbose_name_plural = "Ticket Feedback"
+
+    def __str__(self):
+        return f"{self.employee.username} - {self.ticket.uuid} - {self.rating}/5"
+
+
+
+class SLAPolicy(models.Model):
+
+    priority = models.CharField(
+        max_length=20,
+        choices=Ticket.Priority.choices,
+        unique=True
+    )
+
+    response_time_minutes = models.PositiveIntegerField()
+
+    resolution_time_minutes = models.PositiveIntegerField()
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["priority"]
+        verbose_name = "SLA Policy"
+        verbose_name_plural = "SLA Policies"
+
+    def __str__(self):
+        return f"{self.priority} SLA Policy"

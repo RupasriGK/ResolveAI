@@ -1967,3 +1967,507 @@ img {
         padding: 0 10px;
     }
 }
+
+
+
+/* =========================================
+   FEEDBACK ANALYTICS
+========================================= */
+
+.feedback-analytics-section {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.feedback-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.feedback-stat-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    padding: 22px;
+    transition: 0.25s ease;
+    min-width: 0;
+}
+
+.feedback-stat-card:hover {
+    background: #172338;
+    transform: translateY(-3px);
+    border-color: #4f8cff;
+}
+
+.feedback-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #9baac0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.feedback-stat-top i {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(79, 140, 255, 0.12);
+    color: #4f8cff;
+    font-size: 15px;
+}
+
+.feedback-stat-card h2 {
+    margin: 18px 0 6px;
+    color: #edf3fb;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.feedback-stat-card h2 small {
+    color: #9baac0;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.feedback-stat-card p {
+    margin: 0;
+    color: #6f819b;
+    font-size: 12px;
+}
+
+.positive-feedback-card .feedback-stat-top i {
+    background: rgba(53, 201, 139, 0.12);
+    color: #35c98b;
+}
+
+.negative-feedback-card .feedback-stat-top i {
+    background: rgba(241, 107, 118, 0.12);
+    color: #f16b76;
+}
+
+
+/* =========================================
+   FEEDBACK PANELS
+========================================= */
+
+.feedback-rating-panel,
+.feedback-recent-panel {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.feedback-panel-header {
+    margin-bottom: 22px;
+}
+
+.feedback-panel-header h4 {
+    margin: 0 0 6px;
+    color: #edf3fb;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.feedback-panel-header p {
+    margin: 0;
+    color: #6f819b;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   RATING DISTRIBUTION
+========================================= */
+
+.feedback-rating-list {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.feedback-rating-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #223149;
+}
+
+.feedback-rating-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.feedback-rating-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.feedback-rating-label span {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #172338;
+    color: #edf3fb;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.feedback-rating-label i {
+    color: #f5b84b;
+    font-size: 12px;
+}
+
+.feedback-rating-label strong {
+    color: #cbd6e5;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.feedback-rating-count {
+    color: #edf3fb;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   RECENT FEEDBACK TABLE
+========================================= */
+
+.feedback-table {
+    width: 100%;
+    min-width: 760px;
+}
+
+.feedback-ticket-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.feedback-ticket-info strong {
+    color: #edf3fb;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.feedback-ticket-info small {
+    color: #6f819b;
+    font-size: 11px;
+}
+
+.feedback-rating-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.feedback-rating-badge i {
+    font-size: 10px;
+}
+
+.rating-5,
+.rating-4 {
+    background: rgba(53, 201, 139, 0.12);
+    color: #35c98b;
+}
+
+.rating-3 {
+    background: rgba(245, 184, 75, 0.12);
+    color: #f5b84b;
+}
+
+.rating-2,
+.rating-1 {
+    background: rgba(241, 107, 118, 0.12);
+    color: #f16b76;
+}
+
+.feedback-comment {
+    color: #9baac0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.feedback-no-comment {
+    color: #6f819b;
+    font-style: italic;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+    .feedback-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .feedback-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feedback-rating-panel,
+    .feedback-recent-panel {
+        padding: 16px;
+    }
+
+    .feedback-stat-card {
+        padding: 18px;
+    }
+
+    .feedback-stat-card h2 {
+        font-size: 26px;
+    }
+}
+
+
+
+/* Feedback rating progress bars */
+
+.feedback-rating-progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 55%;
+}
+
+.feedback-rating-progress > span {
+    min-width: 20px;
+    color: #edf3fb;
+    font-size: 12px;
+    text-align: right;
+}
+
+.feedback-rating-track {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    background: #26354b;
+    border-radius: 20px;
+}
+
+.feedback-rating-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.8s ease;
+}
+
+.rating-excellent {
+    background: #35c98b;
+}
+
+.rating-good {
+    background: #4f8cff;
+}
+
+.rating-average {
+    background: #f5b84b;
+}
+
+.rating-poor {
+    background: #f18b62;
+}
+
+.rating-very-poor {
+    background: #f16b76;
+}
+
+@media (max-width: 600px) {
+    .feedback-rating-progress {
+        width: 45%;
+    }
+}
+
+
+/* =========================================
+   SLA PERFORMANCE ANALYTICS
+========================================= */
+
+.sla-analytics-section {
+    margin-top: 28px;
+}
+
+/* SLA Summary Cards */
+
+.sla-analytics-section .ticket-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.sla-analytics-section .ticket-stat-card {
+    min-width: 0;
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+    padding: 20px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.sla-analytics-section .ticket-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: #4f8cff;
+}
+
+.sla-analytics-section .ticket-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #9baac0;
+    font-size: 13px;
+}
+
+.sla-analytics-section .ticket-stat-top i {
+    font-size: 17px;
+    color: #4f8cff;
+}
+
+.sla-analytics-section .ticket-stat-card h2 {
+    margin: 18px 0 7px;
+    color: #edf3fb;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.sla-analytics-section .ticket-stat-card p {
+    margin: 0;
+    color: #6f819b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* SLA Compliance Panel */
+
+.sla-compliance-panel {
+    margin-top: 22px;
+    padding: 24px;
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 12px;
+}
+
+.sla-compliance-panel .feedback-panel-header h4 {
+    color: #edf3fb;
+    font-size: 16px;
+    margin: 0 0 6px;
+}
+
+.sla-compliance-panel .feedback-panel-header p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.sla-compliance-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 24px 0 14px;
+}
+
+.sla-compliance-summary h2 {
+    margin: 0;
+    color: #35c98b;
+    font-size: 34px;
+    font-weight: 700;
+}
+
+.sla-compliance-summary span {
+    color: #9baac0;
+    font-size: 13px;
+}
+
+.sla-compliance-track {
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+    background: #223149;
+    border-radius: 20px;
+}
+
+.sla-compliance-track .feedback-rating-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.sla-compliance-details {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+    color: #9baac0;
+    font-size: 12px;
+}
+
+.sla-compliance-details strong {
+    color: #edf3fb;
+    margin-left: 4px;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 1200px) {
+    .sla-analytics-section .ticket-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .sla-analytics-section .ticket-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .sla-analytics-section .ticket-stat-card {
+        padding: 16px;
+    }
+
+    .sla-compliance-panel {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sla-analytics-section .ticket-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sla-compliance-details {
+        flex-direction: column;
+    }
+
+    .sla-compliance-summary h2 {
+        font-size: 29px;
+    }
+}
+

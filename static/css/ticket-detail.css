@@ -601,3 +601,351 @@
         width: 100%;
     }
 }
+
+
+/* =========================================
+   TICKET FEEDBACK SECTION
+========================================= */
+
+.ticket-feedback-card {
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+    padding: 28px;
+    margin-top: 24px;
+    color: #edf3fb;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.ticket-feedback-card:hover {
+    border-color: #354968;
+}
+
+.ticket-feedback-header {
+    margin-bottom: 24px;
+}
+
+.ticket-feedback-header h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #edf3fb;
+    margin: 0 0 8px;
+}
+
+.ticket-feedback-header p {
+    font-size: 14px;
+    color: #9baac0;
+    margin: 0;
+    line-height: 1.6;
+}
+
+
+/* Feedback Form */
+
+.ticket-feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ticket-feedback-form > label {
+    color: #edf3fb;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+
+/* Rating Options */
+
+.feedback-rating-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.feedback-rating-options label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 8px;
+    background: #0b1120;
+    border: 1px solid #223149;
+    border-radius: 10px;
+    color: #9baac0;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.feedback-rating-options label:hover {
+    border-color: #4f8cff;
+    color: #edf3fb;
+    background: #172338;
+}
+
+.feedback-rating-options input[type="radio"] {
+    accent-color: #4f8cff;
+    cursor: pointer;
+}
+
+.feedback-rating-options label:has(input:checked) {
+    border-color: #4f8cff;
+    background: rgba(79, 140, 255, 0.12);
+    color: #ffffff;
+}
+
+
+/* Feedback Comments */
+
+.ticket-feedback-form textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 14px;
+    box-sizing: border-box;
+    resize: vertical;
+
+    background: #0b1120;
+    border: 1px solid #223149;
+    border-radius: 10px;
+
+    color: #edf3fb;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ticket-feedback-form textarea::placeholder {
+    color: #6f819b;
+}
+
+.ticket-feedback-form textarea:focus {
+    border-color: #4f8cff;
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.12);
+}
+
+
+/* Submit Button */
+
+.ticket-feedback-form button {
+    align-self: flex-start;
+    padding: 12px 24px;
+
+    background: #4f8cff;
+    border: none;
+    border-radius: 9px;
+
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.ticket-feedback-form button:hover {
+    background: #3978ec;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(79, 140, 255, 0.2);
+}
+
+.ticket-feedback-form button:active {
+    transform: translateY(0);
+}
+
+
+/* Feedback Submitted */
+
+.feedback-submitted {
+    padding: 20px;
+    background: rgba(53, 201, 139, 0.08);
+    border: 1px solid rgba(53, 201, 139, 0.25);
+    border-radius: 10px;
+}
+
+.feedback-submitted h4 {
+    color: #35c98b;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 14px;
+}
+
+.feedback-submitted p {
+    color: #9baac0;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.feedback-submitted strong {
+    color: #edf3fb;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+
+    .ticket-feedback-card {
+        padding: 20px;
+    }
+
+    .feedback-rating-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ticket-feedback-form button {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .ticket-feedback-card {
+        padding: 16px;
+    }
+
+    .ticket-feedback-header h3 {
+        font-size: 18px;
+    }
+
+    .feedback-rating-options {
+        grid-template-columns: 1fr;
+    }
+
+    .feedback-rating-options label {
+        justify-content: flex-start;
+        padding: 12px;
+    }
+
+}
+
+
+/* =====================================
+   EMPLOYEE SLA MONITORING
+===================================== */
+
+.employee-sla-section {
+    margin-top: 24px;
+    margin-bottom: 28px;
+    padding: 24px;
+    background: #111b2d;
+    border: 1px solid #223149;
+    border-radius: 14px;
+}
+
+.employee-sla-heading {
+    margin-bottom: 20px;
+}
+
+.employee-sla-heading h3 {
+    color: #edf3fb;
+    font-size: 20px;
+    margin: 0 0 6px;
+}
+
+.employee-sla-heading p {
+    color: #9baac0;
+    font-size: 13px;
+    margin: 0;
+}
+
+.employee-sla-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.employee-sla-card {
+    padding: 20px;
+    background: #0d1424;
+    border: 1px solid #223149;
+    border-radius: 12px;
+}
+
+.employee-sla-card h4 {
+    color: #edf3fb;
+    font-size: 16px;
+    margin: 0 0 16px;
+}
+
+.employee-sla-status {
+    display: inline-block;
+    padding: 7px 12px;
+    margin-bottom: 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.employee-sla-status.status-on_track {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.12);
+}
+
+.employee-sla-status.status-at_risk {
+    color: #f5b84b;
+    background: rgba(245, 184, 75, 0.12);
+}
+
+.employee-sla-status.status-breached {
+    color: #f16b76;
+    background: rgba(241, 107, 118, 0.12);
+}
+
+.employee-sla-status.status-met {
+    color: #35c98b;
+    background: rgba(53, 201, 139, 0.12);
+}
+
+.employee-sla-status.status-not_configured {
+    color: #9baac0;
+    background: rgba(155, 170, 192, 0.12);
+}
+
+.employee-sla-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #223149;
+}
+
+.employee-sla-detail span {
+    color: #9baac0;
+    font-size: 13px;
+}
+
+.employee-sla-detail strong {
+    color: #edf3fb;
+    font-size: 13px;
+    text-align: right;
+}
+
+@media (max-width: 768px) {
+    .employee-sla-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-sla-section {
+        padding: 16px;
+    }
+
+    .employee-sla-detail {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .employee-sla-detail strong {
+        text-align: left;
+    }
+}

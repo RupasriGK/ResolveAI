@@ -4,15 +4,15 @@ from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Avg
 from django.contrib import messages
 from accounts.models import User
-from tickets.models import Ticket, TicketMessage
+from tickets.models import Ticket, TicketMessage, TicketFeedback
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.urls import reverse
 from knowledge.models import KnowledgeArticle, KnowledgeCategory
-
+from tickets.services.sla_monitor import get_ticket_sla_status
 
 @login_required
 def admin_dashboard(request):
@@ -102,6 +102,141 @@ def admin_dashboard(request):
 
     recent_activities = activities[:8]
 
+    # =========================
+    # TICKET FEEDBACK ANALYTICS
+    # =========================
+
+    total_feedback = TicketFeedback.objects.count()
+
+    average_rating = TicketFeedback.objects.aggregate(
+        average=Avg("rating")
+    )["average"] or 0
+
+    average_rating = round(average_rating, 1)
+
+    excellent_feedback = TicketFeedback.objects.filter(rating=5).count()
+    good_feedback = TicketFeedback.objects.filter(rating=4).count()
+    average_feedback = TicketFeedback.objects.filter(rating=3).count()
+    poor_feedback = TicketFeedback.objects.filter(rating=2).count()
+    very_poor_feedback = TicketFeedback.objects.filter(rating=1).count()
+
+    positive_feedback = good_feedback + excellent_feedback
+
+    negative_feedback = poor_feedback + very_poor_feedback
+
+    positive_percentage = (
+        round((positive_feedback / total_feedback) * 100)
+        if total_feedback else 0
+    )
+
+    negative_percentage = (
+        round((negative_feedback / total_feedback) * 100)
+        if total_feedback else 0
+    )
+
+
+    # Individual rating percentages
+
+    excellent_percentage = (
+        round((excellent_feedback / total_feedback) * 100)
+        if total_feedback else 0
+    )
+
+    good_percentage = (
+        round((good_feedback / total_feedback) * 100)
+        if total_feedback else 0
+    )
+
+    average_percentage = (
+        round((average_feedback / total_feedback) * 100)
+        if total_feedback else 0
+    )
+
+    poor_percentage = (
+        round((poor_feedback / total_feedback) * 100)
+        if total_feedback else 0
+    )
+
+    very_poor_percentage = (
+        round((very_poor_feedback / total_feedback) * 100)
+        if total_feedback else 0
+    )
+
+
+    recent_feedback = TicketFeedback.objects.select_related(
+        "ticket",
+        "employee",
+        "ticket__assigned_to"
+    ).order_by("-created_at")[:5]
+
+
+    # =========================
+    # SLA PERFORMANCE ANALYTICS
+    # =========================
+
+    sla_tickets = Ticket.objects.select_related(
+        "sla_policy"
+    ).all()
+
+    total_sla_configured = 0
+    response_sla_met = 0
+    resolution_sla_met = 0
+    sla_breached_tickets = 0
+    sla_at_risk_tickets = 0
+
+    resolved_sla_tickets = 0
+    resolved_within_sla = 0
+
+    for ticket in sla_tickets:
+
+        if not ticket.sla_policy:
+            continue
+
+        total_sla_configured += 1
+
+        ticket_sla = get_ticket_sla_status(ticket)
+
+        response_status = ticket_sla["response_status"]
+        resolution_status = ticket_sla["resolution_status"]
+
+        # Response SLA
+        if response_status == "MET":
+            response_sla_met += 1
+
+        # Resolution SLA
+        if resolution_status == "MET":
+            resolution_sla_met += 1
+
+        # Count a ticket only once if either SLA is breached
+        if (
+            response_status == "BREACHED"
+            or resolution_status == "BREACHED"
+        ):
+            sla_breached_tickets += 1
+
+        # Count a ticket only once if either SLA is at risk
+        elif (
+            response_status == "AT_RISK"
+            or resolution_status == "AT_RISK"
+        ):
+            sla_at_risk_tickets += 1
+
+        # Resolved ticket compliance
+        if ticket.status == Ticket.Status.RESOLVED:
+            resolved_sla_tickets += 1
+
+            if resolution_status == "MET":
+                resolved_within_sla += 1
+
+    sla_compliance_percentage = (
+        round(
+            (resolved_within_sla / resolved_sla_tickets) * 100,
+            1
+        )
+        if resolved_sla_tickets else 0
+    )
+
+
     # Dashboard Context
     context = {
         "total_users": total_users,
@@ -116,6 +251,42 @@ def admin_dashboard(request):
 
         "recent_tickets": recent_tickets,
         "recent_activities": recent_activities,
+
+                # Feedback Analytics
+        "total_feedback": total_feedback,
+        "average_rating": average_rating,
+
+        "excellent_feedback": excellent_feedback,
+        "good_feedback": good_feedback,
+        "average_feedback": average_feedback,
+        "poor_feedback": poor_feedback,
+        "very_poor_feedback": very_poor_feedback,
+
+        "positive_feedback": positive_feedback,
+        "negative_feedback": negative_feedback,
+
+        "positive_percentage": positive_percentage,
+        "negative_percentage": negative_percentage,
+
+        "recent_feedback": recent_feedback,
+
+        "excellent_percentage": excellent_percentage,
+        "good_percentage": good_percentage,
+        "average_percentage": average_percentage,
+        "poor_percentage": poor_percentage,
+        "very_poor_percentage": very_poor_percentage,
+
+
+        # SLA Performance Analytics
+        "total_sla_configured": total_sla_configured,
+        "response_sla_met": response_sla_met,
+        "resolution_sla_met": resolution_sla_met,
+        "sla_breached_tickets": sla_breached_tickets,
+        "sla_at_risk_tickets": sla_at_risk_tickets,
+        "resolved_sla_tickets": resolved_sla_tickets,
+        "resolved_within_sla": resolved_within_sla,
+        "sla_compliance_percentage": sla_compliance_percentage,
+
     }
 
     return render(

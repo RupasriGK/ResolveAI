@@ -1744,3 +1744,93 @@ iframe {
     text-align: left;
     font: inherit;
 }
+
+
+
+/* =========================================
+   INDEPENDENT SCROLLING - HIDDEN SCROLLBARS
+========================================= */
+
+@media (min-width: 993px) {
+
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .dashboard-container {
+        display: flex;
+        width: 100%;
+        height: 100vh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Sidebar: independent scrolling */
+    .sidebar {
+        flex: 0 0 260px;
+        height: 100vh;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .sidebar::-webkit-scrollbar {
+        display: none;
+        width: 0;
+    }
+
+    /* Main content: independent scrolling */
+    .main-content {
+        flex: 1;
+        min-width: 0;
+        height: 100vh;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .main-content::-webkit-scrollbar {
+        display: none;
+        width: 0;
+    }
+}
+
+
+/* Hide horizontal scrollbar but preserve scrolling */
+.tickets-table-wrapper,
+.table-wrapper {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.tickets-table-wrapper::-webkit-scrollbar,
+.table-wrapper::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* Employee ticket issue links */
+.tickets-table td a {
+    color: #60a5fa;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.tickets-table td a:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+}

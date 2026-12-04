@@ -468,12 +468,22 @@
     color: #edf3fb;
     background: #223149;
 }
-
 /* Table */
 
 .tickets-table-wrapper {
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+
+    /* Hide horizontal scrollbar */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.tickets-table-wrapper::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
 }
 
 .all-tickets-table {
@@ -484,7 +494,7 @@
 
 .all-tickets-table th {
     text-align: left;
-    padding: 15px 18px;
+    padding: 15px 14px;
     font-size: 12px;
     color: #6f819b;
     font-weight: 600;
@@ -494,7 +504,7 @@
 }
 
 .all-tickets-table td {
-    padding: 15px 18px;
+    padding: 15px 14px;
     border-bottom: 1px solid #1c2a3e;
     font-size: 13px;
     color: #9baac0;
@@ -508,7 +518,6 @@
 .all-tickets-table tbody tr:last-child td {
     border-bottom: none;
 }
-
 /* Ticket */
 
 .ticket-info-cell {

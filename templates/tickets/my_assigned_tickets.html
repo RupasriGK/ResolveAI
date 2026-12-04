@@ -178,7 +178,22 @@
 }
 
 .assigned-table-wrapper {
+    width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+
+    /* Firefox */
+    scrollbar-width: none;
+
+    /* IE and older Edge */
+    -ms-overflow-style: none;
+}
+
+/* Chrome, Edge and Safari */
+.assigned-table-wrapper::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
 }
 
 .assigned-table {

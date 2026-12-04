@@ -13,4 +13,16 @@ urlpatterns = [
 
     # Ticket Communication
     path("message/<uuid:ticket_uuid>/", views.send_ticket_message, name="send_ticket_message"),
+
+    path(
+        "escalate/<uuid:conversation_id>/",
+        views.escalate_conversation,
+        name="escalate_conversation"
+    ),
+
+    path(
+        "feedback/<uuid:ticket_uuid>/",
+        views.submit_ticket_feedback,
+        name="submit_ticket_feedback"
+    ),
 ]

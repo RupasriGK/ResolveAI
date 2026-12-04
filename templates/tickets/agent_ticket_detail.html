@@ -1,6 +1,7 @@
 
 {% extends "base/agent_base.html" %}
 {% load static %}
+{% load sla_filters %}
 
 {% block title %}ITResolve AI | Ticket Details{% endblock %}
 
@@ -766,6 +767,133 @@
     </section>
 
     <!-- Issue Description -->
+
+
+    <!-- SLA Monitoring -->
+    <section class="detail-content-card">
+
+        <div class="detail-card-header">
+            <div class="detail-card-header-icon">
+                <i class="fas fa-stopwatch"></i>
+            </div>
+
+            <div>
+                <h3>SLA Monitoring</h3>
+                <p>Track response and resolution service-level deadlines</p>
+            </div>
+        </div>
+
+        <div class="detail-card-body">
+
+            {% if ticket.sla_policy %}
+
+                <div class="sla-monitoring-grid">
+
+                    <!-- Response SLA -->
+                    <div class="sla-monitoring-card">
+
+                        <div class="sla-monitoring-header">
+                            <div class="sla-monitoring-title">
+                                <i class="fas fa-reply"></i>
+                                Response SLA
+                            </div>
+
+                            <span class="sla-status-badge sla-status-{{ response_sla_status|lower }}">
+                                {{ response_sla_status|cut:"_"|title }}
+                            </span>
+                        </div>
+
+                        <div class="sla-detail-row">
+                            <span class="sla-detail-label">Response Target</span>
+                            <span class="sla-detail-value">
+                                {{ ticket.sla_policy.response_time_minutes|minutes_to_readable }}
+                            </span>
+                        </div>
+
+                        <div class="sla-detail-row">
+                            <span class="sla-detail-label">Response Deadline</span>
+                            <span class="sla-detail-value">
+                                {% if ticket.response_deadline %}
+                                    {{ ticket.response_deadline|date:"M d, Y - h:i A" }}
+                                {% else %}
+                                    Not configured
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="sla-detail-row">
+                            <span class="sla-detail-label">First Response</span>
+                            <span class="sla-detail-value">
+                                {% if ticket.first_response_at %}
+                                    {{ ticket.first_response_at|date:"M d, Y - h:i A" }}
+                                {% else %}
+                                    Awaiting response
+                                {% endif %}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- Resolution SLA -->
+                    <div class="sla-monitoring-card">
+
+                        <div class="sla-monitoring-header">
+                            <div class="sla-monitoring-title">
+                                <i class="fas fa-check-circle"></i>
+                                Resolution SLA
+                            </div>
+
+                            <span class="sla-status-badge sla-status-{{ resolution_sla_status|lower }}">
+                                {{ resolution_sla_status|cut:"_"|title }}
+                            </span>
+                        </div>
+
+                        <div class="sla-detail-row">
+                            <span class="sla-detail-label">Resolution Target</span>
+                            <span class="sla-detail-value">
+                                {{ ticket.sla_policy.resolution_time_minutes|minutes_to_readable }}
+                            </span>
+                        </div>
+
+                        <div class="sla-detail-row">
+                            <span class="sla-detail-label">Resolution Deadline</span>
+                            <span class="sla-detail-value">
+                                {% if ticket.resolution_deadline %}
+                                    {{ ticket.resolution_deadline|date:"M d, Y - h:i A" }}
+                                {% else %}
+                                    Not configured
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="sla-detail-row">
+                            <span class="sla-detail-label">Resolved At</span>
+                            <span class="sla-detail-value">
+                                {% if ticket.resolved_at %}
+                                    {{ ticket.resolved_at|date:"M d, Y - h:i A" }}
+                                {% else %}
+                                    Not resolved
+                                {% endif %}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="sla-no-policy">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    No active SLA policy is assigned to this ticket.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
     <section class="detail-content-card">
 
         <div class="detail-card-header">

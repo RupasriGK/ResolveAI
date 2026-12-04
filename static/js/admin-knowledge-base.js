@@ -245,6 +245,43 @@ document.addEventListener("DOMContentLoaded", function () {
     // AJAX filter form submission
     const filterForm = document.getElementById("knowledge-filter-form");
 
+
+    // Auto filter when status or category changes
+    const statusSelect = document.querySelector('[name="status"]');
+    const categorySelect = document.querySelector('[name="category"]');
+
+    if (statusSelect) {
+        statusSelect.addEventListener("change", function () {
+            loadArticles(1);
+        });
+    }
+
+    if (categorySelect) {
+        categorySelect.addEventListener("change", function () {
+            loadArticles(1);
+        });
+    }
+
+    // Live search with debounce
+    const searchInput = document.querySelector('[name="search"]');
+    let searchTimeout;
+
+    if (searchInput) {
+
+        searchInput.addEventListener("input", function () {
+
+            clearTimeout(searchTimeout);
+
+            searchTimeout = setTimeout(function () {
+
+                loadArticles(1);
+
+            }, 500);
+
+        });
+
+    }
+
     if (filterForm) {
 
         filterForm.addEventListener("submit", function (event) {

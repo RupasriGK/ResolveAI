@@ -1,4 +1,6 @@
+
 {% load static %}
+{% load sla_filters %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -179,6 +181,122 @@
             </div>
 
 
+            <!-- Employee SLA Monitoring -->
+            <div class="employee-sla-section">
+
+                <div class="employee-sla-heading">
+                    <div>
+                        <h3>SLA Monitoring</h3>
+                        <p>Track the response and resolution targets for your ticket.</p>
+                    </div>
+                </div>
+
+                {% if ticket.sla_policy %}
+
+                    <div class="employee-sla-grid">
+
+                        <!-- Response SLA -->
+                        <div class="employee-sla-card">
+
+                            <h4>Response SLA</h4>
+
+                            <div class="employee-sla-status status-{{ response_sla_status|lower }}">
+                                {% if response_sla_status == "ON_TRACK" %}
+                                    On Track
+                                {% elif response_sla_status == "AT_RISK" %}
+                                    At Risk
+                                {% elif response_sla_status == "NOT_CONFIGURED" %}
+                                    Not Configured
+                                {% else %}
+                                    {{ response_sla_status|title }}
+                                {% endif %}
+                            </div>
+
+                            <div class="employee-sla-detail">
+                                <span>Response Target</span>
+                                <strong>{{ ticket.sla_policy.response_time_minutes|minutes_to_readable }}</strong>
+                            </div>
+
+                            <div class="employee-sla-detail">
+                                <span>Response Deadline</span>
+                                <strong>
+                                    {% if ticket.response_deadline %}
+                                        {{ ticket.response_deadline|date:"d M Y, h:i A" }}
+                                    {% else %}
+                                        Not available
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                            <div class="employee-sla-detail">
+                                <span>First Response</span>
+                                <strong>
+                                    {% if ticket.first_response_at %}
+                                        {{ ticket.first_response_at|date:"d M Y, h:i A" }}
+                                    {% else %}
+                                        Awaiting response
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <!-- Resolution SLA -->
+                        <div class="employee-sla-card">
+
+                            <h4>Resolution SLA</h4>
+
+                            <div class="employee-sla-status status-{{ resolution_sla_status|lower }}">
+                                {% if resolution_sla_status == "ON_TRACK" %}
+                                    On Track
+                                {% elif resolution_sla_status == "AT_RISK" %}
+                                    At Risk
+                                {% elif resolution_sla_status == "NOT_CONFIGURED" %}
+                                    Not Configured
+                                {% else %}
+                                    {{ resolution_sla_status|title }}
+                                {% endif %}
+                            </div>
+
+                            <div class="employee-sla-detail">
+                                <span>Resolution Target</span>
+                                <strong>{{ ticket.sla_policy.resolution_time_minutes|minutes_to_readable }}</strong>
+                            </div>
+
+                            <div class="employee-sla-detail">
+                                <span>Resolution Deadline</span>
+                                <strong>
+                                    {% if ticket.resolution_deadline %}
+                                        {{ ticket.resolution_deadline|date:"d M Y, h:i A" }}
+                                    {% else %}
+                                        Not available
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                            <div class="employee-sla-detail">
+                                <span>Resolved At</span>
+                                <strong>
+                                    {% if ticket.resolved_at %}
+                                        {{ ticket.resolved_at|date:"d M Y, h:i A" }}
+                                    {% else %}
+                                        Not resolved yet
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p>SLA policy is not configured for this ticket.</p>
+
+                {% endif %}
+
+            </div>
+
             <!-- Description -->
             <div class="ticket-description-card">
 
@@ -206,7 +324,8 @@
                     </div>
 
                 </div>
-                
+
+
                 <!-- Communication History -->
                 {% if ticket_messages %}
 
@@ -323,6 +442,115 @@
                 {% endif %}
 
             </div>
+
+
+            <!-- Ticket Feedback -->
+            {% if ticket.status == "RESOLVED" %}
+
+                <div class="ticket-feedback-card">
+
+                    <div class="ticket-feedback-header">
+                        <h3>Share Your Feedback</h3>
+                        <p>How was your IT support experience?</p>
+                    </div>
+
+                    {% if ticket.feedback %}
+
+                        <!-- Feedback Already Submitted -->
+                        <div class="feedback-submitted">
+
+                            <h4>Thank you for your feedback!</h4>
+
+                            <p>
+                                Your Rating:
+                                <strong>
+                                    {{ ticket.feedback.get_rating_display }}
+                                </strong>
+                            </p>
+
+                            {% if ticket.feedback.comments %}
+                                <p>
+                                    Your Comments:
+                                    {{ ticket.feedback.comments }}
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- Feedback Form -->
+                        <form
+                            method="POST"
+                            action="{% url 'tickets:submit_ticket_feedback' ticket.uuid %}"
+                            class="ticket-feedback-form"
+                        >
+                            {% csrf_token %}
+
+                            <label>Rate your support experience</label>
+
+                            <div class="feedback-rating-options">
+
+                                <label>
+                                    <input type="radio"
+                                           name="rating"
+                                           value="1"
+                                           required>
+                                    Very Poor
+                                </label>
+
+                                <label>
+                                    <input type="radio"
+                                           name="rating"
+                                           value="2">
+                                    Poor
+                                </label>
+
+                                <label>
+                                    <input type="radio"
+                                           name="rating"
+                                           value="3">
+                                    Average
+                                </label>
+
+                                <label>
+                                    <input type="radio"
+                                           name="rating"
+                                           value="4">
+                                    Good
+                                </label>
+
+                                <label>
+                                    <input type="radio"
+                                           name="rating"
+                                           value="5">
+                                    Excellent
+                                </label>
+
+                            </div>
+
+                            <label for="feedback_comments">
+                                Additional Comments (Optional)
+                            </label>
+
+                            <textarea
+                                name="comments"
+                                id="feedback_comments"
+                                rows="4"
+                                placeholder="Share your experience..."
+                            ></textarea>
+
+                            <button type="submit">
+                                Submit Feedback
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
 
 
             <!-- Back Button -->

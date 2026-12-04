@@ -155,10 +155,36 @@
         font-size: 12px;
     }
 
-    .queue-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-    }
+   
+/* Ticket table - hide horizontal scrollbar */
+.queue-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    /* Firefox */
+    scrollbar-width: none;
+
+    /* Legacy Edge */
+    -ms-overflow-style: none;
+}
+
+/* Chrome, Edge and Safari */
+.queue-table-wrapper::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent;
+}
+
+.queue-table-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.queue-table-wrapper::-webkit-scrollbar-thumb {
+    background: transparent;
+}
+
 
     .queue-table {
         width: 100%;

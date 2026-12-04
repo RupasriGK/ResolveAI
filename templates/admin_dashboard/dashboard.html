@@ -112,6 +112,388 @@
     </div>
 
 
+    <!-- ================= FEEDBACK ANALYTICS ================= -->
+    <div class="dashboard-section feedback-analytics-section">
+
+        <div class="dashboard-section-header">
+            <div>
+                <h3>Employee Feedback Analytics</h3>
+                <p>Employee satisfaction and IT support experience</p>
+            </div>
+        </div>
+
+
+        <!-- Feedback Summary Cards -->
+        <div class="feedback-stats-grid">
+
+            <div class="feedback-stat-card">
+                <div class="feedback-stat-top">
+                    <span>Total Feedback</span>
+                    <i class="fas fa-comments"></i>
+                </div>
+
+                <h2>{{ total_feedback }}</h2>
+                <p>Feedback submissions received</p>
+            </div>
+
+
+            <div class="feedback-stat-card">
+                <div class="feedback-stat-top">
+                    <span>Average Rating</span>
+                    <i class="fas fa-star"></i>
+                </div>
+
+                <h2>{{ average_rating }} <small>/ 5</small></h2>
+                <p>Overall employee satisfaction</p>
+            </div>
+
+
+            <div class="feedback-stat-card positive-feedback-card">
+                <div class="feedback-stat-top">
+                    <span>Positive Feedback</span>
+                    <i class="fas fa-thumbs-up"></i>
+                </div>
+
+                <h2>{{ positive_percentage }}%</h2>
+                <p>{{ positive_feedback }} positive ratings</p>
+            </div>
+
+
+            <div class="feedback-stat-card negative-feedback-card">
+                <div class="feedback-stat-top">
+                    <span>Negative Feedback</span>
+                    <i class="fas fa-thumbs-down"></i>
+                </div>
+
+                <h2>{{ negative_percentage }}%</h2>
+                <p>{{ negative_feedback }} negative ratings</p>
+            </div>
+
+        </div>
+
+
+        <!-- Rating Distribution -->
+        <div class="feedback-rating-panel">
+
+            <div class="feedback-panel-header">
+                <div>
+                    <h4>Rating Distribution</h4>
+                    <p>Breakdown of employee satisfaction ratings</p>
+                </div>
+            </div>
+
+
+            
+            <div class="feedback-rating-list">
+
+                <!-- Excellent -->
+                <div class="feedback-rating-row">
+                    <div class="feedback-rating-label">
+                        <span>5</span>
+                        <i class="fas fa-star"></i>
+                        <strong>Excellent</strong>
+                    </div>
+                    <div class="feedback-rating-progress">
+                        <div class="feedback-rating-track">
+                            <div class="feedback-rating-fill rating-excellent"
+                                style="width: {{ excellent_percentage }}%;">
+                            </div>
+                        </div>
+                        <span>{{ excellent_feedback }}</span>
+                    </div>
+                </div>
+
+                <!-- Good -->
+                <div class="feedback-rating-row">
+                    <div class="feedback-rating-label">
+                        <span>4</span>
+                        <i class="fas fa-star"></i>
+                        <strong>Good</strong>
+                    </div>
+                    <div class="feedback-rating-progress">
+                        <div class="feedback-rating-track">
+                            <div class="feedback-rating-fill rating-good"
+                                style="width: {{ good_percentage }}%;">
+                            </div>
+                        </div>
+                        <span>{{ good_feedback }}</span>
+                    </div>
+                </div>
+
+                <!-- Average -->
+                <div class="feedback-rating-row">
+                    <div class="feedback-rating-label">
+                        <span>3</span>
+                        <i class="fas fa-star"></i>
+                        <strong>Average</strong>
+                    </div>
+                    <div class="feedback-rating-progress">
+                        <div class="feedback-rating-track">
+                            <div class="feedback-rating-fill rating-average"
+                                style="width: {{ average_percentage }}%;">
+                            </div>
+                        </div>
+                        <span>{{ average_feedback }}</span>
+                    </div>
+                </div>
+
+                <!-- Poor -->
+                <div class="feedback-rating-row">
+                    <div class="feedback-rating-label">
+                        <span>2</span>
+                        <i class="fas fa-star"></i>
+                        <strong>Poor</strong>
+                    </div>
+                    <div class="feedback-rating-progress">
+                        <div class="feedback-rating-track">
+                            <div class="feedback-rating-fill rating-poor"
+                                style="width: {{ poor_percentage }}%;">
+                            </div>
+                        </div>
+                        <span>{{ poor_feedback }}</span>
+                    </div>
+                </div>
+
+                <!-- Very Poor -->
+                <div class="feedback-rating-row">
+                    <div class="feedback-rating-label">
+                        <span>1</span>
+                        <i class="fas fa-star"></i>
+                        <strong>Very Poor</strong>
+                    </div>
+                    <div class="feedback-rating-progress">
+                        <div class="feedback-rating-track">
+                            <div class="feedback-rating-fill rating-very-poor"
+                                style="width: {{ very_poor_percentage }}%;">
+                            </div>
+                        </div>
+                        <span>{{ very_poor_feedback }}</span>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- Recent Feedback -->
+        <div class="feedback-recent-panel">
+
+            <div class="feedback-panel-header">
+                <div>
+                    <h4>Recent Employee Feedback</h4>
+                    <p>Latest ratings submitted by employees</p>
+                </div>
+            </div>
+
+
+            {% if recent_feedback %}
+
+                <div class="admin-table-wrapper">
+
+                    <table class="admin-table feedback-table">
+
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Ticket</th>
+                                <th>Rating</th>
+                                <th>Comments</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for feedback in recent_feedback %}
+
+                                <tr>
+
+                                    <td>
+                                        <div class="recent-ticket-user">
+                                            {% if feedback.employee.get_full_name %}
+                                                {{ feedback.employee.get_full_name }}
+                                            {% else %}
+                                                {{ feedback.employee.username }}
+                                            {% endif %}
+                                        </div>
+                                    </td>
+
+
+                                    <td>
+                                        <div class="feedback-ticket-info">
+                                            <strong>
+                                                {{ feedback.ticket.title|truncatechars:30 }}
+                                            </strong>
+                                            <small>
+                                                #{{ feedback.ticket.uuid|stringformat:"s"|slice:":8" }}
+                                            </small>
+                                        </div>
+                                    </td>
+
+
+                                    <td>
+                                        <span class="feedback-rating-badge rating-{{ feedback.rating }}">
+                                            <i class="fas fa-star"></i>
+                                            {{ feedback.get_rating_display }}
+                                            ({{ feedback.rating }}/5)
+                                        </span>
+                                    </td>
+
+
+                                    <td>
+                                        <span class="feedback-comment">
+                                            {% if feedback.comments %}
+                                                {{ feedback.comments|truncatechars:70 }}
+                                            {% else %}
+                                                <span class="feedback-no-comment">
+                                                    No comments
+                                                </span>
+                                            {% endif %}
+                                        </span>
+                                    </td>
+
+
+                                    <td>
+                                        <span class="recent-ticket-date">
+                                            {{ feedback.created_at|date:"M d, Y" }}
+                                        </span>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="admin-empty-state">
+                    <div class="admin-empty-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+
+                    <h4>No feedback received yet</h4>
+
+                    <p>
+                        Employee feedback will appear here after
+                        resolved tickets receive ratings.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+     <!-- ================= SLA PERFORMANCE ANALYTICS ================= -->
+    <div class="dashboard-section sla-analytics-section">
+
+        <div class="dashboard-section-header">
+            <div>
+                <h3>SLA Performance Analytics</h3>
+                <p>Monitor response and resolution performance against SLA targets</p>
+            </div>
+        </div>
+
+        <!-- SLA Summary Cards -->
+        <div class="ticket-stats-grid">
+
+            <div class="ticket-stat-card total-tickets-card">
+                <div class="ticket-stat-top">
+                    <span>SLA Configured</span>
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h2>{{ total_sla_configured }}</h2>
+                <p>Tickets with an SLA policy</p>
+            </div>
+
+            <div class="ticket-stat-card resolved-tickets-card">
+                <div class="ticket-stat-top">
+                    <span>Response SLA Met</span>
+                    <i class="fas fa-reply"></i>
+                </div>
+                <h2>{{ response_sla_met }}</h2>
+                <p>Responses within target</p>
+            </div>
+
+            <div class="ticket-stat-card resolved-tickets-card">
+                <div class="ticket-stat-top">
+                    <span>Resolution SLA Met</span>
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>{{ resolution_sla_met }}</h2>
+                <p>Resolutions within target</p>
+            </div>
+
+            <div class="ticket-stat-card">
+                <div class="ticket-stat-top">
+                    <span>SLA Breached</span>
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <h2>{{ sla_breached_tickets }}</h2>
+                <p>Tickets with a breached SLA</p>
+            </div>
+
+            <div class="ticket-stat-card">
+                <div class="ticket-stat-top">
+                    <span>At Risk</span>
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2>{{ sla_at_risk_tickets }}</h2>
+                <p>Tickets approaching their deadline</p>
+            </div>
+
+        </div>
+
+
+        <!-- SLA Compliance -->
+        <div class="feedback-rating-panel sla-compliance-panel">
+
+            <div class="feedback-panel-header">
+                <div>
+                    <h4>Resolution SLA Compliance</h4>
+                    <p>Percentage of resolved tickets completed within their resolution deadline</p>
+                </div>
+            </div>
+
+            <div class="sla-compliance-summary">
+                <h2>{{ sla_compliance_percentage }}%</h2>
+                <span>Resolution compliance</span>
+            </div>
+
+            <div class="feedback-rating-track sla-compliance-track">
+                <div
+                    class="feedback-rating-fill rating-excellent"
+                    style="width: {{ sla_compliance_percentage }}%;">
+                </div>
+            </div>
+
+            <div class="sla-compliance-details">
+                <span>
+                    Resolved within SLA:
+                    <strong>{{ resolved_within_sla }}</strong>
+                </span>
+
+                <span>
+                    Total resolved with SLA:
+                    <strong>{{ resolved_sla_tickets }}</strong>
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+
     <!-- ================= RECENT TICKETS ================= -->
     <div class="dashboard-section recent-tickets-section">
 
@@ -127,6 +509,7 @@
             {% if recent_tickets %}
 
                 <table class="admin-table recent-tickets-table">
+
                     <thead>
                         <tr>
                             <th>Ticket ID</th>
@@ -140,63 +523,72 @@
                     </thead>
 
                     <tbody>
+
                         {% for ticket in recent_tickets %}
-                        <tr>
-                            <td>
-                                <span class="recent-ticket-id">
-                                    #{{ ticket.uuid|stringformat:"s"|slice:":8" }}
-                                </span>
-                            </td>
 
-                            <td>
-                                <div class="recent-ticket-subject">
-                                    <strong>{{ ticket.title|truncatechars:35 }}</strong>
-                                    <small>{{ ticket.category }}</small>
-                                </div>
-                            </td>
+                            <tr>
 
-                            <td>
-                                <div class="recent-ticket-user">
-                                    {% if ticket.created_by.get_full_name %}
-                                        {{ ticket.created_by.get_full_name }}
+                                <td>
+                                    <span class="recent-ticket-id">
+                                        #{{ ticket.uuid|stringformat:"s"|slice:":8" }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="recent-ticket-subject">
+                                        <strong>{{ ticket.title|truncatechars:35 }}</strong>
+                                        <small>{{ ticket.category }}</small>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="recent-ticket-user">
+                                        {% if ticket.created_by.get_full_name %}
+                                            {{ ticket.created_by.get_full_name }}
+                                        {% else %}
+                                            {{ ticket.created_by.username }}
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if ticket.assigned_to %}
+                                        {% if ticket.assigned_to.get_full_name %}
+                                            {{ ticket.assigned_to.get_full_name }}
+                                        {% else %}
+                                            {{ ticket.assigned_to.username }}
+                                        {% endif %}
                                     {% else %}
-                                        {{ ticket.created_by.username }}
+                                        <span class="recent-ticket-unassigned">
+                                            Unassigned
+                                        </span>
                                     {% endif %}
-                                </div>
-                            </td>
+                                </td>
 
-                            <td>
-                                {% if ticket.assigned_to %}
-                                    {% if ticket.assigned_to.get_full_name %}
-                                        {{ ticket.assigned_to.get_full_name }}
-                                    {% else %}
-                                        {{ ticket.assigned_to.username }}
-                                    {% endif %}
-                                {% else %}
-                                    <span class="recent-ticket-unassigned">Unassigned</span>
-                                {% endif %}
-                            </td>
+                                <td>
+                                    <span class="admin-badge priority-{{ ticket.priority|lower }}">
+                                        {{ ticket.get_priority_display }}
+                                    </span>
+                                </td>
 
-                            <td>
-                                <span class="admin-badge priority-{{ ticket.priority|lower }}">
-                                    {{ ticket.get_priority_display }}
-                                </span>
-                            </td>
+                                <td>
+                                    <span class="admin-badge status-{{ ticket.status|lower }}">
+                                        {{ ticket.get_status_display }}
+                                    </span>
+                                </td>
 
-                            <td>
-                                <span class="admin-badge status-{{ ticket.status|lower }}">
-                                    {{ ticket.get_status_display }}
-                                </span>
-                            </td>
+                                <td>
+                                    <span class="recent-ticket-date">
+                                        {{ ticket.created_at|date:"M d, Y" }}
+                                    </span>
+                                </td>
 
-                            <td>
-                                <span class="recent-ticket-date">
-                                    {{ ticket.created_at|date:"M d, Y" }}
-                                </span>
-                            </td>
-                        </tr>
+                            </tr>
+
                         {% endfor %}
+
                     </tbody>
+
                 </table>
 
             {% else %}
@@ -205,8 +597,13 @@
                     <div class="admin-empty-icon">
                         <i class="fas fa-ticket-alt"></i>
                     </div>
+
                     <h4>No tickets yet</h4>
-                    <p>New support tickets will appear here when employees submit them.</p>
+
+                    <p>
+                        New support tickets will appear here
+                        when employees submit them.
+                    </p>
                 </div>
 
             {% endif %}
@@ -258,6 +655,7 @@
 
                                 <div class="recent-activity-top">
                                     <h4>{{ activity.title }}</h4>
+
                                     <span class="recent-activity-time">
                                         {{ activity.timestamp|date:"M d, Y · h:i A" }}
                                     </span>
@@ -268,6 +666,7 @@
                                 </p>
 
                                 <div class="recent-activity-meta">
+
                                     <span class="recent-activity-user">
                                         <i class="fas fa-user"></i>
 
@@ -281,6 +680,7 @@
                                     <span class="recent-activity-ticket">
                                         Ticket #{{ activity.ticket_uuid|stringformat:"s"|slice:":8" }}
                                     </span>
+
                                 </div>
 
                             </div>
@@ -297,8 +697,13 @@
                     <div class="admin-empty-icon">
                         <i class="fas fa-history"></i>
                     </div>
+
                     <h4>No recent activity</h4>
-                    <p>System activity will appear here as users interact with ITResolve AI.</p>
+
+                    <p>
+                        System activity will appear here as users
+                        interact with ITResolve AI.
+                    </p>
                 </div>
 
             {% endif %}

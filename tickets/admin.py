@@ -1,6 +1,6 @@
 
 from django.contrib import admin
-from .models import Ticket, TicketMessage
+from .models import Ticket, TicketMessage, TicketFeedback, SLAPolicy
 
 
 @admin.register(Ticket)
@@ -133,3 +133,58 @@ class TicketMessageAdmin(admin.ModelAdmin):
     @admin.display(description="Message")
     def short_message(self, obj):
         return obj.message[:75] + "..." if len(obj.message) > 75 else obj.message
+
+
+
+@admin.register(TicketFeedback)
+class TicketFeedbackAdmin(admin.ModelAdmin):
+    list_display = (
+        "ticket",
+        "employee",
+        "rating",
+        "created_at",
+    )
+    list_filter = ("rating", "created_at")
+    search_fields = (
+        "employee__username",
+        "ticket__title",
+        "comments",
+    )
+    readonly_fields = ("created_at",)
+
+
+
+@admin.register(SLAPolicy)
+class SLAPolicyAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "priority",
+        "response_time_minutes",
+        "resolution_time_minutes",
+        "is_active",
+        "created_at",
+    )
+
+    list_filter = (
+        "priority",
+        "is_active",
+    )
+
+    search_fields = (
+        "priority",
+    )
+
+    list_editable = (
+        "response_time_minutes",
+        "resolution_time_minutes",
+        "is_active",
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+    ordering = (
+        "priority",
+    )

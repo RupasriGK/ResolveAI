@@ -1641,3 +1641,137 @@ a {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* ==========================================
+   KNOWLEDGE BASE SOURCES
+========================================== */
+
+.message-sources {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #223149;
+}
+
+.sources-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: #9baac0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sources-heading i {
+    color: #35c6e8;
+}
+
+.sources-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.source-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border: 1px solid rgba(53, 198, 232, 0.2);
+    border-radius: 8px;
+    background: rgba(53, 198, 232, 0.07);
+    color: #8edcf0;
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    transition: all 0.25s ease;
+}
+
+.source-chip:hover {
+    border-color: #35c6e8;
+    background: rgba(53, 198, 232, 0.13);
+}
+
+/* =========================================
+   RECENT CONVERSATIONS
+========================================= */
+
+.recent-conversations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.recent-conversation-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #9baac0;
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.25s ease;
+}
+
+.recent-conversation-item:hover {
+    background: #172338;
+    border-color: #223149;
+    color: #edf3fb;
+}
+
+.recent-conversation-item i {
+    flex-shrink: 0;
+    font-size: 14px;
+    color: #35c6e8;
+}
+
+.conversation-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.empty-conversations {
+    padding: 18px 10px;
+    text-align: center;
+    color: #6f819b;
+    font-size: 12px;
+}
+
+.empty-conversations i {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 20px;
+}
+
+.empty-conversations p {
+    margin: 0;
+}
+
+
+/* =========================================
+   HIDE EMPLOYEE AI ASSISTANT SIDEBAR SCROLLBAR
+   Keep scrolling functionality enabled
+========================================= */
+
+.sidebar {
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    /* Firefox */
+    scrollbar-width: none;
+
+    /* Internet Explorer / legacy Edge */
+    -ms-overflow-style: none;
+}
+
+/* Chrome, Edge and Safari */
+.sidebar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}

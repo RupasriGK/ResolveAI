@@ -16,7 +16,8 @@ from .forms import (
 )
 
 from support.models import Conversation, Message
-
+from datetime import timedelta
+from tickets.models import Ticket, TicketFeedback, SLAPolicy
 
 @login_required
 def create_ticket(request, user_uuid):
@@ -31,6 +32,31 @@ def create_ticket(request, user_uuid):
         if form.is_valid():
             ticket = form.save(commit=False)
             ticket.created_by = request.user
+
+            # Find the active SLA policy for the ticket priority
+            sla_policy = SLAPolicy.objects.filter(
+                priority=ticket.priority,
+                is_active=True
+            ).first()
+
+            if sla_policy:
+                current_time = timezone.now()
+
+                # Assign SLA policy
+                ticket.sla_policy = sla_policy
+
+                # Calculate response deadline
+                ticket.response_deadline = (
+                    current_time +
+                    timedelta(minutes=sla_policy.response_time_minutes)
+                )
+
+                # Calculate resolution deadline
+                ticket.resolution_deadline = (
+                    current_time +
+                    timedelta(minutes=sla_policy.resolution_time_minutes)
+                )
+
             ticket.save()
 
             messages.success(
@@ -51,7 +77,6 @@ def create_ticket(request, user_uuid):
         "tickets/create_ticket.html",
         {"form": form}
     )
-
 
 @login_required
 def my_tickets(request, user_uuid):
@@ -98,6 +123,7 @@ def my_tickets(request, user_uuid):
         context
     )
 
+from tickets.services.sla_monitor import get_ticket_sla_status
 
 @login_required
 def ticket_detail(request, user_uuid, ticket_uuid):
@@ -108,7 +134,7 @@ def ticket_detail(request, user_uuid, ticket_uuid):
 
     # Retrieve only this employee's ticket
     ticket = get_object_or_404(
-        Ticket,
+        Ticket.objects.select_related("sla_policy"),
         uuid=ticket_uuid,
         created_by=request.user
     )
@@ -118,10 +144,18 @@ def ticket_detail(request, user_uuid, ticket_uuid):
         "sender"
     ).all()
 
+    # Calculate SLA statuses
+    sla_status = get_ticket_sla_status(ticket)
+
     context = {
         "ticket": ticket,
         "ticket_messages": ticket_messages,
         "message_form": TicketMessageForm(),
+
+        # SLA information
+        "sla_status": sla_status,
+        "response_sla_status": sla_status["response_status"],
+        "resolution_sla_status": sla_status["resolution_status"],
     }
 
     return render(
@@ -169,11 +203,21 @@ def send_ticket_message(request, ticket_uuid):
         form = TicketMessageForm(request.POST)
 
         if form.is_valid():
+
+            # Save the ticket message.
             TicketMessage.objects.create(
                 ticket=ticket,
                 sender=request.user,
                 message=form.cleaned_data["message"]
             )
+
+            # Record the first response from an IT Agent or Admin.
+            if (
+                request.user.role in ["IT_AGENT", "ADMIN"]
+                and ticket.first_response_at is None
+            ):
+                ticket.first_response_at = timezone.now()
+                ticket.save(update_fields=["first_response_at"])
 
             messages.success(
                 request,
@@ -199,7 +243,6 @@ def send_ticket_message(request, ticket_uuid):
         "tickets:agent_ticket_detail",
         ticket_uuid=ticket.uuid
     )
-
 
 @login_required
 @require_POST
@@ -479,6 +522,7 @@ def my_assigned_tickets(request):
     )
 
 
+
 @login_required
 def agent_ticket_detail(request, ticket_uuid):
     """
@@ -491,7 +535,11 @@ def agent_ticket_detail(request, ticket_uuid):
         raise Http404("Page not found")
 
     ticket = get_object_or_404(
-        Ticket.objects.select_related("created_by", "assigned_to"),
+        Ticket.objects.select_related(
+            "created_by",
+            "assigned_to",
+            "sla_policy"
+        ),
         uuid=ticket_uuid
     )
 
@@ -518,12 +566,22 @@ def agent_ticket_detail(request, ticket_uuid):
         "sender"
     ).all()
 
+    # Calculate SLA statuses
+    from tickets.services.sla_monitor import get_ticket_sla_status
+
+    sla_status = get_ticket_sla_status(ticket)
+
     context = {
         "ticket": ticket,
         "conversation": conversation,
         "conversation_messages": conversation_messages,
         "ticket_messages": ticket_messages,
         "message_form": TicketMessageForm(),
+
+        # SLA information
+        "sla_status": sla_status,
+        "response_sla_status": sla_status["response_status"],
+        "resolution_sla_status": sla_status["resolution_status"],
     }
 
     return render(
@@ -531,7 +589,6 @@ def agent_ticket_detail(request, ticket_uuid):
         "tickets/agent_ticket_detail.html",
         context
     )
-
 
 @login_required
 @require_POST
@@ -610,3 +667,56 @@ def resolve_ticket(request, ticket_uuid):
 
     except Ticket.DoesNotExist:
         raise Http404("Ticket not found")
+
+
+
+@login_required
+@require_POST
+def submit_ticket_feedback(request, ticket_uuid):
+
+    ticket = get_object_or_404(
+        Ticket,
+        uuid=ticket_uuid,
+        created_by=request.user
+    )
+
+    if ticket.status != Ticket.Status.RESOLVED:
+        messages.error(
+            request,
+            "Feedback can only be submitted for resolved tickets."
+        )
+        return redirect(request.META.get("HTTP_REFERER", "/"))
+
+    if TicketFeedback.objects.filter(ticket=ticket).exists():
+        messages.warning(
+            request,
+            "You have already submitted feedback for this ticket."
+        )
+        return redirect(request.META.get("HTTP_REFERER", "/"))
+
+    rating = request.POST.get("rating")
+    comments = request.POST.get("comments", "").strip()
+
+    try:
+        rating = int(rating)
+    except (TypeError, ValueError):
+        rating = 0
+
+    if rating not in TicketFeedback.Rating.values:
+        messages.error(request, "Please select a valid rating.")
+        return redirect(request.META.get("HTTP_REFERER", "/"))
+
+    TicketFeedback.objects.create(
+        ticket=ticket,
+        employee=request.user,
+        rating=rating,
+        comments=comments
+    )
+
+    messages.success(
+        request,
+        "Thank you! Your feedback has been submitted successfully."
+    )
+
+    return redirect(request.META.get("HTTP_REFERER", "/"))
+
