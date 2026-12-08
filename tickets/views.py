@@ -19,6 +19,10 @@ from support.models import Conversation, Message
 from datetime import timedelta
 from tickets.models import Ticket, TicketFeedback, SLAPolicy
 
+
+from admin_dashboard.models import ActivityLog
+from admin_dashboard.services import log_activity
+
 @login_required
 def create_ticket(request, user_uuid):
 
@@ -58,6 +62,19 @@ def create_ticket(request, user_uuid):
                 )
 
             ticket.save()
+
+            # Record ticket creation activity
+            log_activity(
+                user=request.user,
+                category=ActivityLog.Category.TICKET_MANAGEMENT,
+                action="TICKET_CREATED",
+                description=(
+                    f"{request.user.username} created ticket "
+                    f"'{ticket.title}' with {ticket.priority} priority."
+                ),
+                target_type="Ticket",
+                target_id=ticket.uuid
+            )
 
             messages.success(
                 request,
@@ -211,6 +228,19 @@ def send_ticket_message(request, ticket_uuid):
                 message=form.cleaned_data["message"]
             )
 
+            # Record ticket message activity
+            log_activity(
+                user=request.user,
+                category=ActivityLog.Category.TICKET_MANAGEMENT,
+                action="TICKET_MESSAGE_SENT",
+                description=(
+                    f"{request.user.username} sent a message "
+                    f"on ticket '{ticket.title}'."
+                ),
+                target_type="Ticket",
+                target_id=ticket.uuid
+            )
+
             # Record the first response from an IT Agent or Admin.
             if (
                 request.user.role in ["IT_AGENT", "ADMIN"]
@@ -313,6 +343,19 @@ def escalate_conversation(request, conversation_id):
 
                 conversation.save(
                     update_fields=["ticket", "status", "updated_at"]
+                )
+
+                # Record AI conversation escalation activity
+                log_activity(
+                    user=request.user,
+                    category=ActivityLog.Category.TICKET_MANAGEMENT,
+                    action="AI_CONVERSATION_ESCALATED",
+                    description=(
+                        f"{request.user.username} escalated AI conversation "
+                        f"'{conversation.title}' into ticket '{ticket.title}'."
+                    ),
+                    target_type="Ticket",
+                    target_id=ticket.uuid
                 )
 
         messages.success(
@@ -457,6 +500,19 @@ def assign_ticket_to_self(request, ticket_uuid):
                     "status",
                     "updated_at",
                 ]
+            )
+
+            # Record ticket assignment activity
+            log_activity(
+                user=request.user,
+                category=ActivityLog.Category.TICKET_MANAGEMENT,
+                action="TICKET_ASSIGNED",
+                description=(
+                    f"{request.user.username} claimed ticket "
+                    f"'{ticket.title}' and assigned it to themselves."
+                ),
+                target_type="Ticket",
+                target_id=ticket.uuid
             )
 
         messages.success(
@@ -644,6 +700,19 @@ def resolve_ticket(request, ticket_uuid):
                     ]
                 )
 
+                # Record ticket resolution activity
+                log_activity(
+                    user=request.user,
+                    category=ActivityLog.Category.TICKET_MANAGEMENT,
+                    action="TICKET_RESOLVED",
+                    description=(
+                        f"{request.user.username} resolved ticket "
+                        f"'{ticket.title}'."
+                    ),
+                    target_type="Ticket",
+                    target_id=ticket.uuid
+                )
+
                 messages.success(
                     request,
                     "Ticket resolved successfully."
@@ -706,11 +775,25 @@ def submit_ticket_feedback(request, ticket_uuid):
         messages.error(request, "Please select a valid rating.")
         return redirect(request.META.get("HTTP_REFERER", "/"))
 
+    # Create ticket feedback
     TicketFeedback.objects.create(
         ticket=ticket,
         employee=request.user,
         rating=rating,
         comments=comments
+    )
+
+    # Record ticket feedback activity
+    log_activity(
+        user=request.user,
+        category=ActivityLog.Category.TICKET_MANAGEMENT,
+        action="TICKET_FEEDBACK_SUBMITTED",
+        description=(
+            f"{request.user.username} submitted feedback "
+            f"for ticket '{ticket.title}'."
+        ),
+        target_type="Ticket",
+        target_id=ticket.uuid
     )
 
     messages.success(

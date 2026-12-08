@@ -1,4 +1,3 @@
-from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -7,8 +6,10 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
-
 from .models import User
+
+from admin_dashboard.models import ActivityLog
+from admin_dashboard.services import log_activity
 
 
 def register_view(request):
@@ -57,7 +58,7 @@ def register_view(request):
                 }
             })
 
-        User.objects.create_user(
+        new_user = User.objects.create_user(
             username=username,
             email=email,
             password=password,
@@ -65,10 +66,24 @@ def register_view(request):
             role=User.Role.EMPLOYEE
         )
 
+        # Record user registration activity
+        log_activity(
+            user=new_user,
+            category=ActivityLog.Category.AUTHENTICATION,
+            action="USER_REGISTERED",
+            description=(
+                f"{new_user.username} registered a new "
+                f"employee account."
+            ),
+            target_type="User",
+            target_id=new_user.id
+        )
+
         messages.success(request, "Account created successfully. Please sign in.")
         return redirect("login")
 
     return render(request, "accounts/register.html")
+
 
 
 
@@ -90,6 +105,16 @@ def login_view(request):
 
             login(request, user)
 
+            # Record successful login
+            log_activity(
+                user=user,
+                category=ActivityLog.Category.AUTHENTICATION,
+                action="USER_LOGIN",
+                description=f"{user.username} logged into ITResolve AI.",
+                target_type="User",
+                target_id=user.id
+            )
+
             if user.role == User.Role.EMPLOYEE:
                 return redirect(
                     "dashboard:employee_dashboard",
@@ -97,7 +122,7 @@ def login_view(request):
                 )
 
             elif user.role == User.Role.IT_AGENT:
-                return redirect("knowledge:category_list")
+                return redirect("dashboard:agent_dashboard")
 
             elif user.role == User.Role.ADMIN:
                 return redirect("admin_dashboard:admin_dashboard")
@@ -111,12 +136,30 @@ def login_view(request):
     return render(request, "accounts/login.html")
 
 
+
 @login_required
 @require_POST
 def logout_view(request):
+
+    # Capture the user before logout
+    user = request.user
+
+    # Record logout activity
+    log_activity(
+        user=user,
+        category=ActivityLog.Category.AUTHENTICATION,
+        action="USER_LOGOUT",
+        description=f"{user.username} logged out of ITResolve AI.",
+        target_type="User",
+        target_id=user.id
+    )
+
     logout(request)
+
     messages.success(request, "You have logged out successfully.")
+
     return redirect("login")
+
 
 
 def forgot_password(request):

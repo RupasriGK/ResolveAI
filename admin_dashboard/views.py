@@ -14,6 +14,9 @@ from django.urls import reverse
 from knowledge.models import KnowledgeArticle, KnowledgeCategory
 from tickets.services.sla_monitor import get_ticket_sla_status
 
+from .models import ActivityLog
+from .services import log_activity
+
 @login_required
 def admin_dashboard(request):
     if request.user.role != User.Role.ADMIN and not request.user.is_superuser:
@@ -493,6 +496,7 @@ def admin_user_detail(request, user_id):
         context
     )
 
+
 @login_required
 def admin_edit_user(request, user_id):
     if request.user.role != User.Role.ADMIN and not request.user.is_superuser:
@@ -533,6 +537,13 @@ def admin_edit_user(request, user_id):
                 }
             )
 
+        # Store old values
+        old_first_name = user.first_name
+        old_last_name = user.last_name
+        old_email = user.email
+        old_role = user.role
+
+        # Update user details
         user.first_name = first_name
         user.last_name = last_name
         user.email = email
@@ -540,7 +551,41 @@ def admin_edit_user(request, user_id):
 
         user.save()
 
-        return redirect("admin_dashboard:user_detail", user_id=user.id)
+        # Identify changed fields
+        changed_fields = []
+
+        if old_first_name != first_name:
+            changed_fields.append("First name")
+
+        if old_last_name != last_name:
+            changed_fields.append("Last name")
+
+        if old_email != email:
+            changed_fields.append("Email")
+
+        if old_role != role:
+            changed_fields.append("Role")
+
+        # Record activity
+        if changed_fields:
+            log_activity(
+                user=request.user,
+                category=ActivityLog.Category.USER_MANAGEMENT,
+                action="USER_UPDATED",
+                description=(
+                    f"Admin updated {user.username}'s account. "
+                    f"Changed fields: {', '.join(changed_fields)}."
+                ),
+                target_type="User",
+                target_id=user.id
+            )
+
+        messages.success(request, "User updated successfully.")
+
+        return redirect(
+            "admin_dashboard:user_detail",
+            user_id=user.id
+        )
 
     return render(
         request,
@@ -561,7 +606,10 @@ def toggle_user_status(request, user_id):
 
     # Prevent Admin from deactivating their own account
     if user.id == request.user.id:
-        return redirect("admin_dashboard:user_detail", user_id=user.id)
+        return redirect(
+            "admin_dashboard:user_detail",
+            user_id=user.id
+        )
 
     # Prevent deactivating the last active Admin
     if user.role == User.Role.ADMIN and user.is_active:
@@ -571,14 +619,45 @@ def toggle_user_status(request, user_id):
         ).exclude(id=user.id).count()
 
         if active_admins == 0:
-            return redirect("admin_dashboard:user_detail", user_id=user.id)
+            return redirect(
+                "admin_dashboard:user_detail",
+                user_id=user.id
+            )
 
     # Toggle account status
     user.is_active = not user.is_active
     user.save(update_fields=["is_active"])
 
-    return redirect("admin_dashboard:user_detail", user_id=user.id)
+    # Record activity
+    if user.is_active:
+        action = "USER_ACTIVATED"
+        description = (
+            f"Admin activated the account of {user.username}."
+        )
+    else:
+        action = "USER_DEACTIVATED"
+        description = (
+            f"Admin deactivated the account of {user.username}."
+        )
 
+    log_activity(
+        user=request.user,
+        category=ActivityLog.Category.USER_MANAGEMENT,
+        action=action,
+        description=description,
+        target_type="User",
+        target_id=user.id
+    )
+
+    messages.success(
+        request,
+        f"User account {'activated' if user.is_active else 'deactivated'} successfully."
+    )
+
+    return redirect(
+        "admin_dashboard:user_detail",
+        user_id=user.id
+    )
 
 @login_required
 def admin_it_agents(request):
@@ -790,6 +869,7 @@ def admin_ticket_detail(request, ticket_id):
     )
 
 
+
 @login_required
 @require_POST
 def admin_update_ticket(request, ticket_id):
@@ -813,7 +893,10 @@ def admin_update_ticket(request, ticket_id):
 
     if new_status not in valid_statuses:
         messages.error(request, "Invalid ticket status.")
-        return redirect("admin_dashboard:ticket_detail", ticket_id=ticket.id)
+        return redirect(
+            "admin_dashboard:ticket_detail",
+            ticket_id=ticket.id
+        )
 
     # Validate assigned IT Agent
     assigned_agent = None
@@ -825,9 +908,11 @@ def admin_update_ticket(request, ticket_id):
             role=User.Role.IT_AGENT
         )
 
-    # Update ticket status
+    # Store old values before updating
     old_status = ticket.status
+    old_assigned_to_id = ticket.assigned_to_id
 
+    # Update ticket
     ticket.status = new_status
     ticket.assigned_to = assigned_agent
     ticket.resolution_notes = resolution_notes
@@ -843,6 +928,62 @@ def admin_update_ticket(request, ticket_id):
 
     # Save changes
     ticket.save()
+
+    # --------------------------------
+    # ACTIVITY LOG: TICKET ASSIGNMENT
+    # --------------------------------
+
+    if old_assigned_to_id != ticket.assigned_to_id:
+
+        if assigned_agent:
+            action = "TICKET_ASSIGNED"
+            description = (
+                f"Admin assigned ticket '{ticket.title}' "
+                f"to IT Agent {assigned_agent.username}."
+            )
+        else:
+            action = "TICKET_UNASSIGNED"
+            description = (
+                f"Admin removed the IT Agent assignment "
+                f"from ticket '{ticket.title}'."
+            )
+
+        log_activity(
+            user=request.user,
+            category=ActivityLog.Category.TICKET_MANAGEMENT,
+            action=action,
+            description=description,
+            target_type="Ticket",
+            target_id=ticket.id
+        )
+
+    # --------------------------------
+    # ACTIVITY LOG: TICKET STATUS
+    # --------------------------------
+
+    if old_status != new_status:
+
+        if new_status == Ticket.Status.RESOLVED:
+            action = "TICKET_RESOLVED"
+            description = (
+                f"Admin resolved ticket '{ticket.title}'."
+            )
+
+        else:
+            action = "TICKET_STATUS_UPDATED"
+            description = (
+                f"Admin changed ticket '{ticket.title}' "
+                f"status from {old_status} to {new_status}."
+            )
+
+        log_activity(
+            user=request.user,
+            category=ActivityLog.Category.TICKET_MANAGEMENT,
+            action=action,
+            description=description,
+            target_type="Ticket",
+            target_id=ticket.id
+        )
 
     messages.success(request, "Ticket updated successfully!")
 
@@ -1213,3 +1354,95 @@ def admin_delete_knowledge_article(request, article_id):
     messages.success(request, "Knowledge article deleted successfully!")
 
     return redirect("admin_dashboard:knowledge_base")
+
+
+
+@login_required
+def admin_activity_logs(request):
+
+    # Admin access check
+    if request.user.role != User.Role.ADMIN and not request.user.is_superuser:
+        return redirect("login")
+
+    # Get all activity logs
+    logs = ActivityLog.objects.select_related(
+        "user"
+    ).all()
+
+    # Search filter
+    search_query = request.GET.get("search", "").strip()
+
+    if search_query:
+        logs = logs.filter(
+            Q(user__username__icontains=search_query)
+            | Q(action__icontains=search_query)
+            | Q(description__icontains=search_query)
+            | Q(target_type__icontains=search_query)
+            | Q(target_id__icontains=search_query)
+        )
+
+    # Category filter
+    selected_category = request.GET.get("category", "").strip()
+
+    valid_categories = [
+        choice[0] for choice in ActivityLog.Category.choices
+    ]
+
+    if selected_category in valid_categories:
+        logs = logs.filter(category=selected_category)
+    else:
+        selected_category = ""
+
+    # Date filters
+    start_date = request.GET.get("start_date", "").strip()
+    end_date = request.GET.get("end_date", "").strip()
+
+    if start_date:
+        logs = logs.filter(created_at__date__gte=start_date)
+
+    if end_date:
+        logs = logs.filter(created_at__date__lte=end_date)
+
+    # Statistics
+    total_logs = ActivityLog.objects.count()
+
+    user_management_logs = ActivityLog.objects.filter(
+        category=ActivityLog.Category.USER_MANAGEMENT
+    ).count()
+
+    ticket_management_logs = ActivityLog.objects.filter(
+        category=ActivityLog.Category.TICKET_MANAGEMENT
+    ).count()
+
+    authentication_logs = ActivityLog.objects.filter(
+        category=ActivityLog.Category.AUTHENTICATION
+    ).count()
+
+    # Pagination
+    paginator = Paginator(logs, 15)
+
+    page_number = request.GET.get("page", 1)
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "logs": page_obj,
+        "page_obj": page_obj,
+
+        "total_logs": total_logs,
+        "user_management_logs": user_management_logs,
+        "ticket_management_logs": ticket_management_logs,
+        "authentication_logs": authentication_logs,
+
+        "search_query": search_query,
+        "selected_category": selected_category,
+        "category_choices": ActivityLog.Category.choices,
+
+        "start_date": start_date,
+        "end_date": end_date,
+    }
+
+    return render(
+        request,
+        "admin_dashboard/activity_logs.html",
+        context
+    )

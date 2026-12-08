@@ -64,4 +64,6 @@ urlpatterns = [
         views.admin_delete_knowledge_article,
         name="delete_knowledge_article",
     ),
+
+    path("activity-logs/", views.admin_activity_logs, name="activity_logs"),
 ]

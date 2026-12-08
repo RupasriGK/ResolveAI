@@ -1,0 +1,224 @@
+
+{% extends "admin_dashboard/base/admin_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_activity_logs.css' %}">
+{% endblock %}
+
+{% block activity_active %}active{% endblock %}
+
+{% block content %}
+
+<div class="activity-page">
+
+    <!-- Header -->
+    <div class="activity-header">
+        <div>
+            <h1>Activity Logs</h1>
+            <p>Monitor user and system activities across ITResolve AI.</p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="activity-stats">
+
+        <div class="activity-stat-card">
+            <span class="stat-label">Total Activities</span>
+            <div class="stat-value">{{ total_logs }}</div>
+        </div>
+
+        <div class="activity-stat-card">
+            <span class="stat-label">User Management</span>
+            <div class="stat-value">{{ user_management_logs }}</div>
+        </div>
+
+        <div class="activity-stat-card">
+            <span class="stat-label">Ticket Management</span>
+            <div class="stat-value">{{ ticket_management_logs }}</div>
+        </div>
+
+        <div class="activity-stat-card">
+            <span class="stat-label">Authentication</span>
+            <div class="stat-value">{{ authentication_logs }}</div>
+        </div>
+
+    </div>
+
+    <!-- Filters -->
+    <div class="activity-filter-card">
+
+        <form method="GET" class="activity-filter-form">
+
+            <input
+                class="activity-search"
+                type="text"
+                name="search"
+                placeholder="Search activities..."
+                value="{{ search_query }}"
+            >
+
+            <select name="category">
+                <option value="">All Categories</option>
+
+                {% for value, label in category_choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_category == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input
+                type="date"
+                name="start_date"
+                value="{{ start_date }}"
+            >
+
+            <input
+                type="date"
+                name="end_date"
+                value="{{ end_date }}"
+            >
+
+            <button type="submit" class="activity-btn">
+                Apply Filters
+            </button>
+
+            <a
+                href="{% url 'admin_dashboard:activity_logs' %}"
+                class="activity-clear"
+            >
+                Clear
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- Activity Table -->
+    <div class="activity-table-card">
+
+        <div class="activity-table-heading">
+            <h2>Recent Activities</h2>
+        </div>
+
+        <div class="activity-table-wrapper">
+
+            <table class="activity-table">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Category</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>Target</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for log in logs %}
+
+                        <tr>
+                            <td class="activity-user">
+                                {% if log.user %}
+                                    {{ log.user.username }}
+                                {% else %}
+                                    System
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if log.category == "USER_MANAGEMENT" %}
+                                    <span class="activity-category category-user">
+                                        {{ log.get_category_display }}
+                                    </span>
+                                {% elif log.category == "TICKET_MANAGEMENT" %}
+                                    <span class="activity-category category-ticket">
+                                        {{ log.get_category_display }}
+                                    </span>
+                                {% elif log.category == "AUTHENTICATION" %}
+                                    <span class="activity-category category-auth">
+                                        {{ log.get_category_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="activity-category category-system">
+                                        {{ log.get_category_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ log.action }}</td>
+
+                            <td class="activity-description">
+                                {{ log.description }}
+                            </td>
+
+                            <td class="activity-target">
+                                {% if log.target_type %}
+                                    {{ log.target_type }} #{{ log.target_id }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td class="activity-date">
+                                {{ log.created_at|date:"d M Y, h:i A" }}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="activity-empty">
+                                No activity logs found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+
+            <div class="activity-pagination">
+
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                <div class="activity-pagination-links">
+
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                            Previous
+                        </a>
+                    {% endif %}
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                            Next
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

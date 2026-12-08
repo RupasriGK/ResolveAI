@@ -86,9 +86,10 @@
                 <span>Analytics & Reports</span>
             </a>
 
-            <a href="#" class="admin-nav-link {% block activity_active %}{% endblock %}">
-                <span class="admin-nav-icon">◷</span>
-                <span>Activity Logs</span>
+            <a href="{% url 'admin_dashboard:activity_logs' %}"
+                class="admin-nav-link {% block activity_active %}{% endblock %}">
+                    <span class="admin-nav-icon">◷</span>
+                    <span>Activity Logs</span>
             </a>
 
         </nav>
