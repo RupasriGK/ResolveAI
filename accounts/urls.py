@@ -47,4 +47,33 @@ urlpatterns = [
         name='password_reset_complete',
     ),
 
+    path(
+        "profile/",
+        views.employee_profile,
+        name="employee_profile"
+    ),
+
+    path(
+        "change-password/",
+        auth_views.PasswordChangeView.as_view(
+            template_name="accounts/change_password.html",
+            success_url="/accounts/change-password/done/"
+        ),
+        name="change_password",
+    ),
+
+    path(
+        "change-password/done/",
+        auth_views.PasswordChangeDoneView.as_view(
+            template_name="accounts/change_password_done.html"
+        ),
+        name="password_change_done",
+    ),
+
+    path(
+        "settings/",
+        views.employee_settings,
+        name="employee_settings"
+    ),
+
 ]

@@ -1,5 +1,10 @@
 
-{% extends "base/agent_base.html" %}
+{% extends base_template %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
+{% endblock %}
 
 {% block title %}ITResolve AI | Knowledge Categories{% endblock %}
 
@@ -8,6 +13,8 @@
 {% block page_subtitle %}
 Organize and manage your IT knowledge resources.
 {% endblock %}
+
+{% block knowledge_base_active %}active{% endblock %}
 
 {% block categories_active %}active{% endblock %}
 
@@ -19,19 +26,29 @@ Organize and manage your IT knowledge resources.
     <div class="knowledge-heading">
 
         <div>
-            <span class="welcome-label">KNOWLEDGE MANAGEMENT</span>
-            <h2>Manage Categories</h2>
-            <p>
-                Organize troubleshooting guides and IT documentation
-                into meaningful categories.
-            </p>
+            <span class="welcome-label">KNOWLEDGE BASE</span>
+
+            {% if request.user.role == "EMPLOYEE" %}
+                <h2>Browse Knowledge Categories</h2>
+                <p>
+                    Explore IT troubleshooting guides and helpful resources.
+                </p>
+            {% else %}
+                <h2>Manage Categories</h2>
+                <p>
+                    Organize troubleshooting guides and IT documentation
+                    into meaningful categories.
+                </p>
+            {% endif %}
         </div>
 
-        <a href="{% url 'knowledge:create_category' %}"
-           class="create-ticket-btn">
-            <span>＋</span>
-            Add Category
-        </a>
+        {% if request.user.role != "EMPLOYEE" %}
+            <a href="{% url 'knowledge:create_category' %}"
+            class="create-ticket-btn">
+                <span>＋</span>
+                Add Category
+            </a>
+        {% endif %}
 
     </div>
 
@@ -79,7 +96,11 @@ Organize and manage your IT knowledge resources.
                             <td>
                                 <div class="category-name">
                                     <span class="category-icon">▣</span>
-                                    <strong>{{ category.name }}</strong>
+
+                                    <a href="{% url 'knowledge:category_detail' category.id %}"
+                                    class="category-detail-link">
+                                        {{ category.name }}
+                                    </a>
                                 </div>
                             </td>
 

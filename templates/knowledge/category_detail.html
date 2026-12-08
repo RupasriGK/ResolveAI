@@ -1,0 +1,112 @@
+
+{% extends base_template %}
+{% load static %}
+
+{% block title %}{{ category.name }} | ITResolve AI{% endblock %}
+
+{% block page_heading %}{{ category.name }}{% endblock %}
+
+{% block page_subtitle %}
+Explore troubleshooting articles in this category.
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
+{% endblock %}
+
+{% block knowledge_base_active %}active{% endblock %}
+{% block categories_active %}active{% endblock %}
+
+{% block content %}
+
+<section class="knowledge-page">
+
+    <!-- Category Heading -->
+    <div class="knowledge-heading">
+        <div>
+            <h2>{{ category.name }}</h2>
+
+            <p>
+                {{ category.description|default:"Explore helpful IT troubleshooting guides and solutions." }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Articles Table -->
+    <div class="knowledge-table-container">
+
+        <table class="knowledge-table">
+
+            <thead>
+                <tr>
+                    <th>Article</th>
+                    <th>Last Updated</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for article in articles %}
+
+                    <tr>
+                        <td>
+                            <div class="article-title-cell">
+
+                                <a href="{% url 'knowledge:article_detail' article.id %}"
+                                   class="article-detail-link">
+                                    {{ article.title }}
+                                </a>
+
+                                <small>
+                                    {{ article.summary|default:"No summary available"|truncatechars:80 }}
+                                </small>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ article.updated_at|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'knowledge:article_detail' article.id %}"
+                               class="edit-article-btn">
+                                Read Article
+                            </a>
+                        </td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="3" class="empty-articles">
+                            <div>
+                                <h3>No articles available</h3>
+
+                                <p>
+                                    There are currently no published articles in this category.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Back Button -->
+    <div style="margin-top: 20px;">
+        <a href="{% url 'knowledge:category_list' %}"
+           class="reset-filter-btn">
+            ← Back to Categories
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

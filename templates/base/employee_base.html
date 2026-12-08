@@ -1,0 +1,192 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ITResolve AI | Employee{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/employee-dashboard.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Mobile Menu Button -->
+    <button type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuBtn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="appSidebar">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Shared Employee Sidebar -->
+    <aside class="sidebar" id="appSidebar">
+
+        <!-- Logo -->
+        <div class="sidebar-logo">
+            <div class="logo-icon">IT</div>
+
+            <div class="logo-text">
+                <h2>ITResolve</h2>
+                <span>AI SUPPORT</span>
+            </div>
+        </div>
+
+        <!-- Mobile Close Button -->
+        <button type="button"
+                class="sidebar-close-btn"
+                id="sidebarCloseBtn"
+                aria-label="Close navigation menu">
+            &times;
+        </button>
+
+        <!-- Navigation -->
+        <nav class="sidebar-navigation">
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a href="{% url 'dashboard:employee_dashboard' request.user.id %}"
+               class="nav-link {% block dashboard_active %}{% endblock %}">
+                <span class="nav-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'dashboard:create_ticket' request.user.id %}"
+               class="nav-link {% block create_ticket_active %}{% endblock %}">
+                <span class="nav-icon">＋</span>
+                <span>Create Ticket</span>
+            </a>
+
+            <a href="{% url 'dashboard:my_tickets' request.user.id %}"
+               class="nav-link {% block my_tickets_active %}{% endblock %}">
+                <span class="nav-icon">▤</span>
+                <span>My Tickets</span>
+            </a>
+
+            <a href="{% url 'support:ai_assistant' %}"
+               class="nav-link {% block ai_assistant_active %}{% endblock %}">
+                <span class="nav-icon">✧</span>
+                <span>AI Assistant</span>
+            </a>
+
+            <a href="{% url 'knowledge:category_list' %}"
+               class="nav-link {% block knowledge_base_active %}{% endblock %}">
+                <span class="nav-icon">▣</span>
+                <span>Knowledge Base</span>
+            </a>
+
+            <a href="{% url 'knowledge:article_list' %}"
+            class="nav-link {% block articles_active %}{% endblock %}">
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-alt"></i>
+                </span>
+
+                <span>Knowledge Articles</span>
+
+            </a>
+
+            <p class="menu-heading support-heading">ACCOUNT</p>
+
+            <a href="{% url 'employee_profile' %}"
+               class="nav-link {% block profile_active %}{% endblock %}">
+                <span class="nav-icon">◉</span>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{% url 'employee_settings' %}"
+               class="nav-link {% block settings_active %}{% endblock %}">
+                <span class="nav-icon">⚙</span>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <!-- Sidebar Bottom -->
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <div class="help-icon">✦</div>
+                <h4>Need Help?</h4>
+                <p>Our IT support team is ready to help you.</p>
+                <a href="#">Get Support →</a>
+            </div>
+
+            <!-- Logout -->
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="logout-link">
+                    <span class="nav-icon">↪</span>
+                    <span>Logout</span>
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Shared Header -->
+        <header class="dashboard-header">
+
+            <div class="header-title">
+                <h1>{% block page_heading %}Employee Workspace{% endblock %}</h1>
+
+                <p>
+                    {% block page_subtitle %}
+                    Manage your IT support requests.
+                    {% endblock %}
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                <div class="header-profile">
+
+                    <div class="profile-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="profile-details">
+                        <h4>{{ request.user.username }}</h4>
+                        <span>{{ request.user.get_role_display }}</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- Page Content -->
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</div>
+
+<script src="{% static 'js/sidebar.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

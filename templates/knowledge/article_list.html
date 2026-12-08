@@ -1,12 +1,21 @@
 
-{% extends "base/agent_base.html" %}
+{% extends base_template %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
+{% endblock %}
 
 {% block title %}ITResolve AI | Knowledge Articles{% endblock %}
 
 {% block page_heading %}Knowledge Articles{% endblock %}
 
 {% block page_subtitle %}
+{% if request.user.role == "EMPLOYEE" %}
+Browse published IT troubleshooting guides and solutions.
+{% else %}
 Manage IT troubleshooting knowledge and solutions.
+{% endif %}
 {% endblock %}
 
 {% block articles_active %}active{% endblock %}
@@ -18,14 +27,29 @@ Manage IT troubleshooting knowledge and solutions.
     <!-- Page Heading -->
     <div class="knowledge-heading">
         <div>
-            <h2>All Articles</h2>
-            <p>Search, manage and publish troubleshooting guides.</p>
+            <h2>
+                {% if request.user.role == "EMPLOYEE" %}
+                    Browse Articles
+                {% else %}
+                    All Articles
+                {% endif %}
+            </h2>
+
+            <p>
+                {% if request.user.role == "EMPLOYEE" %}
+                    Explore published troubleshooting guides and helpful solutions.
+                {% else %}
+                    Search, manage and publish troubleshooting guides.
+                {% endif %}
+            </p>
         </div>
 
-        <a href="{% url 'knowledge:create_article' %}"
-           class="create-ticket-btn">
-            + Create Article
-        </a>
+        {% if request.user.role != "EMPLOYEE" %}
+            <a href="{% url 'knowledge:create_article' %}"
+               class="create-ticket-btn">
+                + Create Article
+            </a>
+        {% endif %}
     </div>
 
     <!-- Search and Filters -->
@@ -39,16 +63,18 @@ Manage IT troubleshooting knowledge and solutions.
             class="form-control"
         >
 
-        <select name="status" class="form-control">
-            <option value="">All Statuses</option>
+        {% if request.user.role != "EMPLOYEE" %}
+            <select name="status" class="form-control">
+                <option value="">All Statuses</option>
 
-            {% for value, label in status_choices %}
-                <option value="{{ value }}"
-                    {% if selected_status == value %}selected{% endif %}>
-                    {{ label }}
-                </option>
-            {% endfor %}
-        </select>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        {% endif %}
 
         <button type="submit" class="filter-btn">
             Search
@@ -70,10 +96,17 @@ Manage IT troubleshooting knowledge and solutions.
                 <tr>
                     <th>Article</th>
                     <th>Category</th>
-                    <th>Status</th>
-                    <th>Created By</th>
+
+                    {% if request.user.role != "EMPLOYEE" %}
+                        <th>Status</th>
+                        <th>Created By</th>
+                    {% endif %}
+
                     <th>Last Updated</th>
-                    <th>Action</th>
+
+                    {% if request.user.role != "EMPLOYEE" %}
+                        <th>Action</th>
+                    {% endif %}
                 </tr>
             </thead>
 
@@ -84,7 +117,11 @@ Manage IT troubleshooting knowledge and solutions.
                     <tr>
                         <td>
                             <div class="article-title-cell">
-                                <strong>{{ article.title }}</strong>
+                                <a href="{% url 'knowledge:article_detail' article.id %}"
+                                class="article-detail-link">
+                                    {{ article.title }}
+                                </a>
+
                                 <small>
                                     {{ article.summary|default:"No summary available"|truncatechars:70 }}
                                 </small>
@@ -93,35 +130,50 @@ Manage IT troubleshooting knowledge and solutions.
 
                         <td>{{ article.category.name }}</td>
 
-                        <td>
-                            <span class="article-status status-{{ article.status|lower }}">
-                                {{ article.get_status_display }}
-                            </span>
-                        </td>
+                        {% if request.user.role != "EMPLOYEE" %}
+                            <td>
+                                <span class="article-status status-{{ article.status|lower }}">
+                                    {{ article.get_status_display }}
+                                </span>
+                            </td>
 
-                        <td>
-                            {{ article.created_by.username|default:"Unknown" }}
-                        </td>
+                            <td>
+                                {{ article.created_by.username|default:"Unknown" }}
+                            </td>
+                        {% endif %}
 
                         <td>
                             {{ article.updated_at|date:"d M Y" }}
                         </td>
 
-                        <td>
-                            <a href="{% url 'knowledge:edit_article' article.id %}"
-                               class="edit-article-btn">
-                                Edit
-                            </a>
-                        </td>
+                        {% if request.user.role != "EMPLOYEE" %}
+                            <td>
+                                <a href="{% url 'knowledge:edit_article' article.id %}"
+                                   class="edit-article-btn">
+                                    Edit
+                                </a>
+                            </td>
+                        {% endif %}
                     </tr>
 
                 {% empty %}
 
                     <tr>
-                        <td colspan="6" class="empty-articles">
+                        {% if request.user.role == "EMPLOYEE" %}
+                            <td colspan="3" class="empty-articles">
+                        {% else %}
+                            <td colspan="6" class="empty-articles">
+                        {% endif %}
                             <div>
                                 <h3>No knowledge articles found</h3>
-                                <p>Create your first troubleshooting article.</p>
+
+                                <p>
+                                    {% if request.user.role == "EMPLOYEE" %}
+                                        No published articles are available at the moment.
+                                    {% else %}
+                                        Create your first troubleshooting article.
+                                    {% endif %}
+                                </p>
                             </div>
                         </td>
                     </tr>

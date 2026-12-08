@@ -36,3 +36,23 @@ class User(AbstractUser):
 
     def __str__(self):
         return f"{self.username} - {self.get_role_display()}"
+
+
+class EmployeeNotificationPreference(models.Model):
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="notification_preferences"
+    )
+
+    ticket_updates = models.BooleanField(default=True)
+
+    agent_replies = models.BooleanField(default=True)
+
+    ticket_resolutions = models.BooleanField(default=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Notification preferences - {self.user.username}"

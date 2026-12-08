@@ -40,14 +40,63 @@ def knowledge_manager_required(view_func):
 
     return wrapper
 
+# Employees, IT agents and administrators can view the Knowledge Base.
+def knowledge_access_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if request.user.role not in ["EMPLOYEE", "IT_AGENT", "ADMIN"]:
+            return HttpResponseForbidden(
+                "You do not have permission to access the Knowledge Base."
+            )
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
 
 @login_required
-@knowledge_manager_required
+@knowledge_access_required
 def category_list(request):
+
+    if request.user.role == "EMPLOYEE":
+        base_template = "base/employee_base.html"
+    else:
+        base_template = "base/agent_base.html"
+
     categories = KnowledgeCategory.objects.all()
 
     return render(request, "knowledge/category_list.html", {
         "categories": categories,
+        "base_template": base_template,
+    })
+
+
+
+@login_required
+@knowledge_access_required
+def category_detail(request, category_id):
+
+    category = get_object_or_404(
+        KnowledgeCategory,
+        id=category_id
+    )
+
+    articles = category.articles.select_related(
+        "category", "created_by"
+    )
+
+    if request.user.role == "EMPLOYEE":
+        articles = articles.filter(
+            status=KnowledgeArticle.Status.PUBLISHED
+        )
+        base_template = "base/employee_base.html"
+    else:
+        base_template = "base/agent_base.html"
+
+    return render(request, "knowledge/category_detail.html", {
+        "category": category,
+        "articles": articles,
+        "base_template": base_template,
     })
 
 
@@ -69,17 +118,33 @@ def create_category(request):
     })
 
 
+
 @login_required
-@knowledge_manager_required
+@knowledge_access_required
 def article_list(request):
-    articles = KnowledgeArticle.objects.select_related(
-        "category", "created_by"
-    ).all()
+
+    if request.user.role == "EMPLOYEE":
+        base_template = "base/employee_base.html"
+
+        articles = KnowledgeArticle.objects.filter(
+            status=KnowledgeArticle.Status.PUBLISHED
+        ).select_related(
+            "category", "created_by"
+        )
+
+    else:
+        base_template = "base/agent_base.html"
+
+        articles = KnowledgeArticle.objects.select_related(
+            "category", "created_by"
+        ).all()
 
     search_query = request.GET.get("search", "").strip()
 
     if search_query:
-        articles = articles.filter(title__icontains=search_query)
+        articles = articles.filter(
+            title__icontains=search_query
+        )
 
     selected_status = request.GET.get("status", "")
 
@@ -87,16 +152,46 @@ def article_list(request):
         choice[0] for choice in KnowledgeArticle.Status.choices
     ]
 
-    if selected_status in valid_statuses:
-        articles = articles.filter(status=selected_status)
+    if request.user.role != "EMPLOYEE":
+        if selected_status in valid_statuses:
+            articles = articles.filter(status=selected_status)
+        else:
+            selected_status = ""
     else:
-        selected_status = ""
+        selected_status = KnowledgeArticle.Status.PUBLISHED
 
     return render(request, "knowledge/article_list.html", {
         "articles": articles,
         "search_query": search_query,
         "selected_status": selected_status,
         "status_choices": KnowledgeArticle.Status.choices,
+        "base_template": base_template,
+    })
+
+
+
+@login_required
+@knowledge_access_required
+def article_detail(request, article_id):
+
+    if request.user.role == "EMPLOYEE":
+        article = get_object_or_404(
+            KnowledgeArticle,
+            id=article_id,
+            status=KnowledgeArticle.Status.PUBLISHED
+        )
+        base_template = "base/employee_base.html"
+
+    else:
+        article = get_object_or_404(
+            KnowledgeArticle,
+            id=article_id
+        )
+        base_template = "base/agent_base.html"
+
+    return render(request, "knowledge/article_detail.html", {
+        "article": article,
+        "base_template": base_template,
     })
 
 

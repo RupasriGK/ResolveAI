@@ -1,573 +1,469 @@
-
+{% extends "base/employee_base.html" %}
 {% load static %}
 {% load sla_filters %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Ticket Details | ITResolve AI{% endblock %}
 
-    <title>Ticket Details | ITResolve AI</title>
+{% block my_tickets_active %}active{% endblock %}
 
-    <link rel="stylesheet"
-          href="{% static 'css/employee-dashboard.css' %}">
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ticket-detail.css' %}">
+{% endblock %}
 
-    <link rel="stylesheet"
-          href="{% static 'css/ticket-detail.css' %}">
+{% block page_heading %}Ticket Details{% endblock %}
 
-</head>
+{% block page_subtitle %}
+View your IT support request information.
+{% endblock %}
 
-<body>
+{% block content %}
 
-<div class="dashboard-container">
+<!-- Ticket Details -->
+<section class="ticket-details-page">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+    <div class="ticket-details-heading">
 
-        <div class="sidebar-logo">
-            <div class="logo-icon">IT</div>
+        <div>
+            <span class="welcome-label">SUPPORT REQUEST</span>
 
-            <div class="logo-text">
-                <h2>ITResolve</h2>
-                <span>AI SUPPORT</span>
+            <h2>{{ ticket.title }}</h2>
+
+            <div class="ticket-reference">
+                Ticket Reference: {{ ticket.uuid }}
             </div>
         </div>
 
-        <nav class="sidebar-navigation">
-
-            <p class="menu-heading">MAIN MENU</p>
-
-            <a href="{% url 'dashboard:employee_dashboard' request.user.id %}"
-               class="nav-link">
-                <span class="nav-icon">▦</span>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="{% url 'dashboard:create_ticket' request.user.id %}"
-               class="nav-link">
-                <span class="nav-icon">＋</span>
-                <span>Create Ticket</span>
-            </a>
-
-            <a href="{% url 'dashboard:my_tickets' request.user.id %}"
-               class="nav-link active">
-                <span class="nav-icon">▤</span>
-                <span>My Tickets</span>
-            </a>
-
-            <a href="{% url 'knowledge:ai_assistant' %}" class="nav-link">
-                <span class="nav-icon">✧</span>
-                <span>AI Assistant</span>
-            </a>
-
-            <a href="#" class="nav-link">
-                <span class="nav-icon">▣</span>
-                <span>Knowledge Base</span>
-            </a>
-
-            <p class="menu-heading support-heading">ACCOUNT</p>
-
-            <a href="#" class="nav-link">
-                <span class="nav-icon">◉</span>
-                <span>My Profile</span>
-            </a>
-
-            <a href="#" class="nav-link">
-                <span class="nav-icon">⚙</span>
-                <span>Settings</span>
-            </a>
-
-        </nav>
-
-    </aside>
+    </div>
 
 
-    <!-- Main Content -->
-    <main class="main-content">
+    <!-- Status and Priority -->
+    <div class="ticket-details-info">
 
-        <!-- Header -->
-        <header class="dashboard-header">
+        <div class="ticket-info-card">
+            <label>Current Status</label>
 
-            <div class="header-title">
-                <h1>Ticket Details</h1>
-                <p>View your IT support request information.</p>
+            <span class="status-badge status-{{ ticket.status|lower }}">
+                {{ ticket.get_status_display }}
+            </span>
+        </div>
+
+        <div class="ticket-info-card">
+            <label>Priority</label>
+
+            <span class="priority-badge priority-{{ ticket.priority|lower }}">
+                {{ ticket.get_priority_display }}
+            </span>
+        </div>
+
+        <div class="ticket-info-card">
+            <label>Category</label>
+            <p>{{ ticket.category }}</p>
+        </div>
+
+        <div class="ticket-info-card">
+            <label>Assigned To</label>
+
+            <p>
+                {% if ticket.assigned_to %}
+                    {{ ticket.assigned_to.username }}
+                {% else %}
+                    Not assigned yet
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="ticket-info-card">
+            <label>Created Date</label>
+            <p>{{ ticket.created_at|date:"d M Y, h:i A" }}</p>
+        </div>
+
+        <div class="ticket-info-card">
+            <label>Last Updated</label>
+            <p>{{ ticket.updated_at|date:"d M Y, h:i A" }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- Employee SLA Monitoring -->
+    <div class="employee-sla-section">
+
+        <div class="employee-sla-heading">
+            <div>
+                <h3>SLA Monitoring</h3>
+                <p>Track the response and resolution targets for your ticket.</p>
             </div>
+        </div>
 
-            <div class="header-actions">
+        {% if ticket.sla_policy %}
 
-                <div class="header-profile">
+            <div class="employee-sla-grid">
 
-                    <div class="profile-avatar">
-                        {{ request.user.username|first|upper }}
-                    </div>
+                <!-- Response SLA -->
+                <div class="employee-sla-card">
 
-                    <div class="profile-details">
-                        <h4>{{ request.user.username }}</h4>
-                        <span>Employee</span>
-                    </div>
+                    <h4>Response SLA</h4>
 
-                </div>
-
-            </div>
-
-        </header>
-
-
-        <!-- Ticket Details -->
-        <section class="ticket-details-page">
-
-            <div class="ticket-details-heading">
-
-                <div>
-                    <span class="welcome-label">SUPPORT REQUEST</span>
-
-                    <h2>{{ ticket.title }}</h2>
-
-                    <div class="ticket-reference">
-                        Ticket Reference: {{ ticket.uuid }}
-                    </div>
-                </div>
-
-            </div>
-
-
-            <!-- Status and Priority -->
-            <div class="ticket-details-info">
-
-                <div class="ticket-info-card">
-                    <label>Current Status</label>
-
-                    <span class="status-badge status-{{ ticket.status|lower }}">
-                        {{ ticket.get_status_display }}
-                    </span>
-                </div>
-
-                <div class="ticket-info-card">
-                    <label>Priority</label>
-
-                    <span class="priority-badge priority-{{ ticket.priority|lower }}">
-                        {{ ticket.get_priority_display }}
-                    </span>
-                </div>
-
-                <div class="ticket-info-card">
-                    <label>Category</label>
-                    <p>{{ ticket.category }}</p>
-                </div>
-
-                <div class="ticket-info-card">
-                    <label>Assigned To</label>
-
-                    <p>
-                        {% if ticket.assigned_to %}
-                            {{ ticket.assigned_to.username }}
+                    <div class="employee-sla-status status-{{ response_sla_status|lower }}">
+                        {% if response_sla_status == "ON_TRACK" %}
+                            On Track
+                        {% elif response_sla_status == "AT_RISK" %}
+                            At Risk
+                        {% elif response_sla_status == "NOT_CONFIGURED" %}
+                            Not Configured
                         {% else %}
-                            Not assigned yet
+                            {{ response_sla_status|title }}
                         {% endif %}
-                    </p>
-                </div>
-
-                <div class="ticket-info-card">
-                    <label>Created Date</label>
-                    <p>{{ ticket.created_at|date:"d M Y, h:i A" }}</p>
-                </div>
-
-                <div class="ticket-info-card">
-                    <label>Last Updated</label>
-                    <p>{{ ticket.updated_at|date:"d M Y, h:i A" }}</p>
-                </div>
-
-            </div>
-
-
-            <!-- Employee SLA Monitoring -->
-            <div class="employee-sla-section">
-
-                <div class="employee-sla-heading">
-                    <div>
-                        <h3>SLA Monitoring</h3>
-                        <p>Track the response and resolution targets for your ticket.</p>
-                    </div>
-                </div>
-
-                {% if ticket.sla_policy %}
-
-                    <div class="employee-sla-grid">
-
-                        <!-- Response SLA -->
-                        <div class="employee-sla-card">
-
-                            <h4>Response SLA</h4>
-
-                            <div class="employee-sla-status status-{{ response_sla_status|lower }}">
-                                {% if response_sla_status == "ON_TRACK" %}
-                                    On Track
-                                {% elif response_sla_status == "AT_RISK" %}
-                                    At Risk
-                                {% elif response_sla_status == "NOT_CONFIGURED" %}
-                                    Not Configured
-                                {% else %}
-                                    {{ response_sla_status|title }}
-                                {% endif %}
-                            </div>
-
-                            <div class="employee-sla-detail">
-                                <span>Response Target</span>
-                                <strong>{{ ticket.sla_policy.response_time_minutes|minutes_to_readable }}</strong>
-                            </div>
-
-                            <div class="employee-sla-detail">
-                                <span>Response Deadline</span>
-                                <strong>
-                                    {% if ticket.response_deadline %}
-                                        {{ ticket.response_deadline|date:"d M Y, h:i A" }}
-                                    {% else %}
-                                        Not available
-                                    {% endif %}
-                                </strong>
-                            </div>
-
-                            <div class="employee-sla-detail">
-                                <span>First Response</span>
-                                <strong>
-                                    {% if ticket.first_response_at %}
-                                        {{ ticket.first_response_at|date:"d M Y, h:i A" }}
-                                    {% else %}
-                                        Awaiting response
-                                    {% endif %}
-                                </strong>
-                            </div>
-
-                        </div>
-
-                        <!-- Resolution SLA -->
-                        <div class="employee-sla-card">
-
-                            <h4>Resolution SLA</h4>
-
-                            <div class="employee-sla-status status-{{ resolution_sla_status|lower }}">
-                                {% if resolution_sla_status == "ON_TRACK" %}
-                                    On Track
-                                {% elif resolution_sla_status == "AT_RISK" %}
-                                    At Risk
-                                {% elif resolution_sla_status == "NOT_CONFIGURED" %}
-                                    Not Configured
-                                {% else %}
-                                    {{ resolution_sla_status|title }}
-                                {% endif %}
-                            </div>
-
-                            <div class="employee-sla-detail">
-                                <span>Resolution Target</span>
-                                <strong>{{ ticket.sla_policy.resolution_time_minutes|minutes_to_readable }}</strong>
-                            </div>
-
-                            <div class="employee-sla-detail">
-                                <span>Resolution Deadline</span>
-                                <strong>
-                                    {% if ticket.resolution_deadline %}
-                                        {{ ticket.resolution_deadline|date:"d M Y, h:i A" }}
-                                    {% else %}
-                                        Not available
-                                    {% endif %}
-                                </strong>
-                            </div>
-
-                            <div class="employee-sla-detail">
-                                <span>Resolved At</span>
-                                <strong>
-                                    {% if ticket.resolved_at %}
-                                        {{ ticket.resolved_at|date:"d M Y, h:i A" }}
-                                    {% else %}
-                                        Not resolved yet
-                                    {% endif %}
-                                </strong>
-                            </div>
-
-                        </div>
-
                     </div>
 
-                {% else %}
-
-                    <p>SLA policy is not configured for this ticket.</p>
-
-                {% endif %}
-
-            </div>
-
-            <!-- Description -->
-            <div class="ticket-description-card">
-
-                <h3>Issue Description</h3>
-
-                <div class="ticket-description">
-                    {{ ticket.description|linebreaksbr }}
-                </div>
-
-            </div>
-
-
-            <!-- Ticket Communication -->
-            <div class="ticket-communication-card">
-
-                <div class="ticket-communication-title">
-
-                    <div class="ticket-communication-icon">
-                        <span>💬</span>
+                    <div class="employee-sla-detail">
+                        <span>Response Target</span>
+                        <strong>
+                            {{ ticket.sla_policy.response_time_minutes|minutes_to_readable }}
+                        </strong>
                     </div>
 
-                    <div>
-                        <h3>Ticket Communication</h3>
-                        <p>Messages between you and the IT support team</p>
-                    </div>
-
-                </div>
-
-
-                <!-- Communication History -->
-                {% if ticket_messages %}
-
-                    <div class="ticket-communication-messages">
-
-                        {% for message in ticket_messages %}
-
-                            {% if message.sender == ticket.created_by %}
-
-                                <!-- Employee Message -->
-                                <div class="ticket-communication-message employee">
-
-                                    <div class="ticket-communication-message-header">
-
-                                        <div class="ticket-communication-sender employee">
-                                            <span>👤</span>
-                                            {{ message.sender.username }}
-                                            <span>(You)</span>
-                                        </div>
-
-                                        <div class="ticket-communication-time">
-                                            {{ message.created_at|date:"d M Y, h:i A" }}
-                                        </div>
-
-                                    </div>
-
-                                    <div class="ticket-communication-message-content">
-                                        {{ message.message }}
-                                    </div>
-
-                                </div>
-
+                    <div class="employee-sla-detail">
+                        <span>Response Deadline</span>
+                        <strong>
+                            {% if ticket.response_deadline %}
+                                {{ ticket.response_deadline|date:"d M Y, h:i A" }}
                             {% else %}
-
-                                <!-- IT Support Message -->
-                                <div class="ticket-communication-message support">
-
-                                    <div class="ticket-communication-message-header">
-
-                                        <div class="ticket-communication-sender support">
-                                            <span>🛠</span>
-                                            {{ message.sender.username }}
-                                            <span>(IT Support)</span>
-                                        </div>
-
-                                        <div class="ticket-communication-time">
-                                            {{ message.created_at|date:"d M Y, h:i A" }}
-                                        </div>
-
-                                    </div>
-
-                                    <div class="ticket-communication-message-content">
-                                        {{ message.message }}
-                                    </div>
-
-                                </div>
-
+                                Not available
                             {% endif %}
-
-                        {% endfor %}
-
+                        </strong>
                     </div>
 
-                {% else %}
-
-                    <div class="ticket-communication-empty">
-                        <div class="ticket-communication-empty-icon">💭</div>
-                        <p>No messages yet. You can contact IT Support here.</p>
+                    <div class="employee-sla-detail">
+                        <span>First Response</span>
+                        <strong>
+                            {% if ticket.first_response_at %}
+                                {{ ticket.first_response_at|date:"d M Y, h:i A" }}
+                            {% else %}
+                                Awaiting response
+                            {% endif %}
+                        </strong>
                     </div>
 
-                {% endif %}
+                </div>
 
 
-                <!-- Employee Reply Form -->
-                {% if ticket.status != "RESOLVED" %}
+                <!-- Resolution SLA -->
+                <div class="employee-sla-card">
 
-                    <form
-                        method="POST"
-                        action="{% url 'tickets:send_ticket_message' ticket.uuid %}"
-                        class="ticket-communication-form"
-                    >
-                        {% csrf_token %}
+                    <h4>Resolution SLA</h4>
 
-                        <div>
-                            <label for="ticket_message">
-                                Reply to IT Support
-                            </label>
-
-                            <textarea
-                                name="message"
-                                id="ticket_message"
-                                class="ticket-communication-textarea"
-                                placeholder="Type your message to IT Support here..."
-                                rows="4"
-                                required
-                            ></textarea>
-                        </div>
-
-                        <button type="submit"
-                                class="ticket-communication-send-btn">
-                            <span>➤</span>
-                            Send Message
-                        </button>
-
-                    </form>
-
-                {% else %}
-
-                    <div class="ticket-communication-readonly">
-                        <span>🔒</span>
-                        This ticket has been resolved. Communication is now read-only.
+                    <div class="employee-sla-status status-{{ resolution_sla_status|lower }}">
+                        {% if resolution_sla_status == "ON_TRACK" %}
+                            On Track
+                        {% elif resolution_sla_status == "AT_RISK" %}
+                            At Risk
+                        {% elif resolution_sla_status == "NOT_CONFIGURED" %}
+                            Not Configured
+                        {% else %}
+                            {{ resolution_sla_status|title }}
+                        {% endif %}
                     </div>
 
-                {% endif %}
+                    <div class="employee-sla-detail">
+                        <span>Resolution Target</span>
+                        <strong>
+                            {{ ticket.sla_policy.resolution_time_minutes|minutes_to_readable }}
+                        </strong>
+                    </div>
+
+                    <div class="employee-sla-detail">
+                        <span>Resolution Deadline</span>
+                        <strong>
+                            {% if ticket.resolution_deadline %}
+                                {{ ticket.resolution_deadline|date:"d M Y, h:i A" }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="employee-sla-detail">
+                        <span>Resolved At</span>
+                        <strong>
+                            {% if ticket.resolved_at %}
+                                {{ ticket.resolved_at|date:"d M Y, h:i A" }}
+                            {% else %}
+                                Not resolved yet
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                </div>
 
             </div>
 
+        {% else %}
 
-            <!-- Ticket Feedback -->
-            {% if ticket.status == "RESOLVED" %}
+            <p>SLA policy is not configured for this ticket.</p>
 
-                <div class="ticket-feedback-card">
+        {% endif %}
 
-                    <div class="ticket-feedback-header">
-                        <h3>Share Your Feedback</h3>
-                        <p>How was your IT support experience?</p>
-                    </div>
+    </div>
 
-                    {% if ticket.feedback %}
 
-                        <!-- Feedback Already Submitted -->
-                        <div class="feedback-submitted">
+    <!-- Description -->
+    <div class="ticket-description-card">
 
-                            <h4>Thank you for your feedback!</h4>
+        <h3>Issue Description</h3>
 
-                            <p>
-                                Your Rating:
-                                <strong>
-                                    {{ ticket.feedback.get_rating_display }}
-                                </strong>
-                            </p>
+        <div class="ticket-description">
+            {{ ticket.description|linebreaksbr }}
+        </div>
 
-                            {% if ticket.feedback.comments %}
-                                <p>
-                                    Your Comments:
-                                    {{ ticket.feedback.comments }}
-                                </p>
-                            {% endif %}
+    </div>
+
+
+    <!-- Ticket Communication -->
+    <div class="ticket-communication-card">
+
+        <div class="ticket-communication-title">
+
+            <div class="ticket-communication-icon">
+                <span>💬</span>
+            </div>
+
+            <div>
+                <h3>Ticket Communication</h3>
+                <p>Messages between you and the IT support team</p>
+            </div>
+
+        </div>
+
+
+        <!-- Communication History -->
+        {% if ticket_messages %}
+
+            <div class="ticket-communication-messages">
+
+                {% for message in ticket_messages %}
+
+                    {% if message.sender == ticket.created_by %}
+
+                        <!-- Employee Message -->
+                        <div class="ticket-communication-message employee">
+
+                            <div class="ticket-communication-message-header">
+
+                                <div class="ticket-communication-sender employee">
+                                    <span>👤</span>
+                                    {{ message.sender.username }}
+                                    <span>(You)</span>
+                                </div>
+
+                                <div class="ticket-communication-time">
+                                    {{ message.created_at|date:"d M Y, h:i A" }}
+                                </div>
+
+                            </div>
+
+                            <div class="ticket-communication-message-content">
+                                {{ message.message }}
+                            </div>
 
                         </div>
 
                     {% else %}
 
-                        <!-- Feedback Form -->
-                        <form
-                            method="POST"
-                            action="{% url 'tickets:submit_ticket_feedback' ticket.uuid %}"
-                            class="ticket-feedback-form"
-                        >
-                            {% csrf_token %}
+                        <!-- IT Support Message -->
+                        <div class="ticket-communication-message support">
 
-                            <label>Rate your support experience</label>
+                            <div class="ticket-communication-message-header">
 
-                            <div class="feedback-rating-options">
+                                <div class="ticket-communication-sender support">
+                                    <span>🛠</span>
+                                    {{ message.sender.username }}
+                                    <span>(IT Support)</span>
+                                </div>
 
-                                <label>
-                                    <input type="radio"
-                                           name="rating"
-                                           value="1"
-                                           required>
-                                    Very Poor
-                                </label>
-
-                                <label>
-                                    <input type="radio"
-                                           name="rating"
-                                           value="2">
-                                    Poor
-                                </label>
-
-                                <label>
-                                    <input type="radio"
-                                           name="rating"
-                                           value="3">
-                                    Average
-                                </label>
-
-                                <label>
-                                    <input type="radio"
-                                           name="rating"
-                                           value="4">
-                                    Good
-                                </label>
-
-                                <label>
-                                    <input type="radio"
-                                           name="rating"
-                                           value="5">
-                                    Excellent
-                                </label>
+                                <div class="ticket-communication-time">
+                                    {{ message.created_at|date:"d M Y, h:i A" }}
+                                </div>
 
                             </div>
 
-                            <label for="feedback_comments">
-                                Additional Comments (Optional)
-                            </label>
+                            <div class="ticket-communication-message-content">
+                                {{ message.message }}
+                            </div>
 
-                            <textarea
-                                name="comments"
-                                id="feedback_comments"
-                                rows="4"
-                                placeholder="Share your experience..."
-                            ></textarea>
+                        </div>
 
-                            <button type="submit">
-                                Submit Feedback
-                            </button>
+                    {% endif %}
 
-                        </form>
+                {% endfor %}
 
+            </div>
+
+        {% else %}
+
+            <div class="ticket-communication-empty">
+                <div class="ticket-communication-empty-icon">💭</div>
+                <p>No messages yet. You can contact IT Support here.</p>
+            </div>
+
+        {% endif %}
+
+
+        <!-- Employee Reply Form -->
+        {% if ticket.status != "RESOLVED" %}
+
+            <form
+                method="POST"
+                action="{% url 'tickets:send_ticket_message' ticket.uuid %}"
+                class="ticket-communication-form"
+            >
+
+                {% csrf_token %}
+
+                <div>
+                    <label for="ticket_message">
+                        Reply to IT Support
+                    </label>
+
+                    <textarea
+                        name="message"
+                        id="ticket_message"
+                        class="ticket-communication-textarea"
+                        placeholder="Type your message to IT Support here..."
+                        rows="4"
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit"
+                        class="ticket-communication-send-btn">
+                    <span>➤</span>
+                    Send Message
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="ticket-communication-readonly">
+                <span>🔒</span>
+                This ticket has been resolved. Communication is now read-only.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Ticket Feedback -->
+    {% if ticket.status == "RESOLVED" %}
+
+        <div class="ticket-feedback-card">
+
+            <div class="ticket-feedback-header">
+                <h3>Share Your Feedback</h3>
+                <p>How was your IT support experience?</p>
+            </div>
+
+            {% if ticket.feedback %}
+
+                <!-- Feedback Already Submitted -->
+                <div class="feedback-submitted">
+
+                    <h4>Thank you for your feedback!</h4>
+
+                    <p>
+                        Your Rating:
+                        <strong>
+                            {{ ticket.feedback.get_rating_display }}
+                        </strong>
+                    </p>
+
+                    {% if ticket.feedback.comments %}
+                        <p>
+                            Your Comments:
+                            {{ ticket.feedback.comments }}
+                        </p>
                     {% endif %}
 
                 </div>
 
+            {% else %}
+
+                <!-- Feedback Form -->
+                <form
+                    method="POST"
+                    action="{% url 'tickets:submit_ticket_feedback' ticket.uuid %}"
+                    class="ticket-feedback-form"
+                >
+
+                    {% csrf_token %}
+
+                    <label>Rate your support experience</label>
+
+                    <div class="feedback-rating-options">
+
+                        <label>
+                            <input type="radio" name="rating" value="1" required>
+                            Very Poor
+                        </label>
+
+                        <label>
+                            <input type="radio" name="rating" value="2">
+                            Poor
+                        </label>
+
+                        <label>
+                            <input type="radio" name="rating" value="3">
+                            Average
+                        </label>
+
+                        <label>
+                            <input type="radio" name="rating" value="4">
+                            Good
+                        </label>
+
+                        <label>
+                            <input type="radio" name="rating" value="5">
+                            Excellent
+                        </label>
+
+                    </div>
+
+                    <label for="feedback_comments">
+                        Additional Comments (Optional)
+                    </label>
+
+                    <textarea
+                        name="comments"
+                        id="feedback_comments"
+                        rows="4"
+                        placeholder="Share your experience..."
+                    ></textarea>
+
+                    <button type="submit">
+                        Submit Feedback
+                    </button>
+
+                </form>
+
             {% endif %}
 
+        </div>
 
-            <!-- Back Button -->
-            <div class="form-actions">
+    {% endif %}
 
-                <a href="{% url 'dashboard:my_tickets' request.user.id %}"
-                   class="ticket-back-btn">
-                    ← Back to My Tickets
-                </a>
 
-            </div>
+    <!-- Back Button -->
+    <div class="form-actions">
 
-        </section>
+        <a href="{% url 'dashboard:my_tickets' request.user.id %}"
+           class="ticket-back-btn">
+            ← Back to My Tickets
+        </a>
 
-    </main>
+    </div>
 
-</div>
+</section>
 
-</body>
-</html>
+{% endblock %}

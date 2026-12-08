@@ -10,7 +10,7 @@ from .models import User
 
 from admin_dashboard.models import ActivityLog
 from admin_dashboard.services import log_activity
-
+from .forms import EmployeeProfileForm
 
 def register_view(request):
     if request.method == "POST":
@@ -164,3 +164,36 @@ def logout_view(request):
 
 def forgot_password(request):
     return render(request, 'accounts/forgot_password.html')
+
+
+@login_required
+def employee_profile(request):
+
+    if request.user.role != "EMPLOYEE":
+        return redirect("login")
+
+    if request.method == "POST":
+        form = EmployeeProfileForm(
+            request.POST,
+            instance=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect("accounts:employee_profile")
+
+    else:
+        form = EmployeeProfileForm(instance=request.user)
+
+    return render(request, "accounts/employee_profile.html", {
+        "form": form,
+    })
+
+
+@login_required
+def employee_settings(request):
+
+    if request.user.role != "EMPLOYEE":
+        return redirect("login")
+
+    return render(request, "accounts/employee_settings.html")

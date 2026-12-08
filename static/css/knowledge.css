@@ -2307,7 +2307,7 @@
     padding: 12px 16px;
     border: none;
     background: transparent;
-    color: inherit;
+    /* color: inherit; */
     font: inherit;
     text-align: left;
     cursor: pointer;
@@ -2315,4 +2315,197 @@
 
 .logout-link:hover {
     color: #ffffff;
+}
+
+
+/* Employee and Agent Knowledge Article Links */
+
+.knowledge-table .article-title-cell .article-detail-link {
+    color: #60A5FA;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.knowledge-table .article-title-cell .article-detail-link:visited {
+    color: #60A5FA;
+}
+
+.knowledge-table .article-title-cell .article-detail-link:hover {
+    color: #93C5FD;
+    text-decoration: underline;
+}
+
+.knowledge-table .article-title-cell .article-detail-link:focus-visible {
+    outline: 2px solid #60A5FA;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+
+/* =========================================
+   KNOWLEDGE ARTICLE DETAIL PAGE
+========================================= */
+
+.article-detail-content {
+    background: #111c32;
+    border: 1px solid #293951;
+    border-radius: 14px;
+    padding: 28px;
+    margin-top: 24px;
+    overflow: hidden;
+}
+
+/* Article metadata */
+
+.article-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 30px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #293951;
+}
+
+.article-meta span {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.article-meta strong {
+    color: #94a3b8;
+    font-weight: 600;
+    margin-right: 5px;
+}
+
+/* Article body */
+
+.article-content {
+    color: #cbd5e1;
+    font-size: 16px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.article-content p {
+    margin: 0 0 18px;
+}
+
+.article-content h1,
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+    color: #f1f5f9;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 28px 0 14px;
+}
+
+.article-content h2 {
+    font-size: 23px;
+}
+
+.article-content h3 {
+    font-size: 20px;
+}
+
+.article-content ul,
+.article-content ol {
+    padding-left: 26px;
+    margin: 12px 0 22px;
+}
+
+.article-content li {
+    margin-bottom: 9px;
+    padding-left: 4px;
+}
+
+.article-content strong,
+.article-content b {
+    color: #f1f5f9;
+    font-weight: 700;
+}
+
+.article-content a {
+    color: #60a5fa;
+    text-decoration: none;
+}
+
+.article-content a:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+}
+
+/* Back button */
+
+.article-detail-content + div {
+    margin-top: 22px;
+}
+
+.article-detail-content + div .reset-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 9px;
+    background: #1e293b;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.article-detail-content + div .reset-filter-btn:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .article-detail-content {
+        padding: 18px;
+    }
+
+    .article-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .article-content {
+        font-size: 15px;
+        line-height: 1.8;
+    }
+
+    .article-content h2 {
+        font-size: 20px;
+    }
+
+    .article-content h3 {
+        font-size: 18px;
+    }
+}
+
+/* Clickable Knowledge Category */
+
+.category-detail-link {
+    color: #60A5FA;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.category-detail-link:visited {
+    color: #60A5FA;
+}
+
+.category-detail-link:hover {
+    color: #93C5FD;
+    text-decoration: underline;
 }

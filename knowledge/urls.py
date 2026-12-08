@@ -11,6 +11,7 @@ urlpatterns = [
         views.category_list,
         name="category_list"
     ),
+    path("categories/<uuid:category_id>/", views.category_detail, name="category_detail"),
     path(
         "categories/create/",
         views.create_category,
@@ -28,6 +29,7 @@ urlpatterns = [
         views.create_article,
         name="create_article"
     ),
+    path("articles/<uuid:article_id>/", views.article_detail, name="article_detail"),
     path(
         "articles/<uuid:article_id>/edit/",
         views.edit_article,

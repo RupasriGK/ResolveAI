@@ -1,0 +1,124 @@
+
+{% extends "base/employee_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/employee_settings.css' %}">
+{% endblock %}
+
+{% block settings_active %}active{% endblock %}
+
+{% block page_heading %}Settings{% endblock %}
+{% block page_subtitle %}Manage your account preferences and security{% endblock %}
+
+{% block content %}
+
+<div class="settings-container">
+
+    <!-- Password & Security -->
+    <section class="settings-card">
+
+        <div class="settings-card-header">
+            <div class="settings-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+
+            <div>
+                <h2>Password & Security</h2>
+                <p>Manage your account password and security.</p>
+            </div>
+        </div>
+
+        <div class="settings-item">
+            <div class="settings-item-info">
+                <h3>Change Password</h3>
+                <p>Update your password to keep your account secure.</p>
+            </div>
+
+            <a href="{% url 'change_password' %}" class="settings-action-btn">
+                Change Password
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+    </section>
+
+    <!-- Notification Preferences -->
+    <section class="settings-card">
+
+        <div class="settings-card-header">
+            <div class="settings-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+
+            <div>
+                <h2>Notification Preferences</h2>
+                <p>Manage how you receive IT support notifications.</p>
+            </div>
+        </div>
+
+        <div class="settings-item">
+            <div class="settings-item-info">
+                <h3>Ticket Updates</h3>
+                <p>Receive updates when your ticket status changes.</p>
+            </div>
+
+            <span class="settings-status">Coming soon</span>
+        </div>
+
+        <div class="settings-item">
+            <div class="settings-item-info">
+                <h3>IT Agent Replies</h3>
+                <p>Get notified when an IT agent responds to your ticket.</p>
+            </div>
+
+            <span class="settings-status">Coming soon</span>
+        </div>
+
+    </section>
+
+    <!-- Account Preferences -->
+    <section class="settings-card">
+
+        <div class="settings-card-header">
+            <div class="settings-icon">
+                <i class="fas fa-user-circle"></i>
+            </div>
+
+            <div>
+                <h2>Account Information</h2>
+                <p>View your account details and profile settings.</p>
+            </div>
+        </div>
+
+        <div class="settings-item">
+            <div class="settings-item-info">
+                <h3>Personal Information</h3>
+                <p>Manage your name, email, department and phone number.</p>
+            </div>
+
+            <a href="{% url 'employee_profile' %}" class="settings-action-btn">
+                View Profile
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="settings-item">
+            <div class="settings-item-info">
+                <h3>Username</h3>
+                <p>{{ request.user.username }}</p>
+            </div>
+        </div>
+
+        <div class="settings-item">
+            <div class="settings-item-info">
+                <h3>Account Role</h3>
+                <p>{{ request.user.get_role_display }}</p>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

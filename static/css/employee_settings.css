@@ -1,0 +1,403 @@
+
+/* Settings Layout */
+
+.settings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Settings Card */
+
+.settings-card {
+    background: #111c32;
+    border: 1px solid #293951;
+    border-radius: 14px;
+    padding: 26px;
+}
+
+/* Card Header */
+
+.settings-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 22px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #293951;
+}
+
+.settings-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #1e3a5f;
+    color: #60a5fa;
+    font-size: 19px;
+}
+
+.settings-card-header h2 {
+    color: #f1f5f9;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.settings-card-header p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* Settings Items */
+
+.settings-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #293951;
+}
+
+.settings-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.settings-item-info {
+    min-width: 0;
+}
+
+.settings-item-info h3 {
+    color: #e2e8f0;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 7px;
+}
+
+.settings-item-info p {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Action Button */
+
+.settings-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 11px 17px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: #1e3a5f;
+    color: #bfdbfe;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.settings-action-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* Coming Soon Status */
+
+.settings-status {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #293951;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .settings-card {
+        padding: 20px;
+    }
+
+    .settings-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .settings-action-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 480px) {
+    .settings-card-header {
+        align-items: flex-start;
+    }
+
+    .settings-card-header h2 {
+        font-size: 16px;
+    }
+
+    .settings-card-header p {
+        font-size: 12px;
+    }
+
+    .settings-icon {
+        width: 42px;
+        height: 42px;
+    }
+}
+
+/* Change Password Page */
+
+.password-page-container {
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.password-card {
+    background: #111c32;
+    border: 1px solid #293951;
+    border-radius: 14px;
+    padding: 30px;
+}
+
+.password-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 24px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid #293951;
+}
+
+.password-card-header h2 {
+    color: #f1f5f9;
+    font-size: 19px;
+    margin: 0 0 7px;
+}
+
+.password-card-header p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.password-form-group {
+    margin-bottom: 23px;
+}
+
+.password-form-group label {
+    display: block;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.password-input-wrapper {
+    position: relative;
+}
+
+.password-input-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 48px 13px 14px;
+    background: #0b1425;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #f1f5f9;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.password-input-wrapper input:focus {
+    border-color: #3b82f6;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.toggle-password:hover {
+    color: #60a5fa;
+}
+
+.password-help {
+    margin-top: 10px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.password-help ul {
+    padding-left: 20px;
+    margin: 7px 0;
+}
+
+.password-help li {
+    margin-bottom: 4px;
+}
+
+.field-error,
+.password-error {
+    display: block;
+    color: #f87171;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.password-error ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.password-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.password-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .password-card {
+        padding: 20px;
+    }
+
+    .password-actions {
+        flex-direction: column-reverse;
+    }
+
+    .password-actions button,
+    .password-actions a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Change Password Action Buttons */
+
+.password-actions .save-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.password-actions .save-profile-btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.password-actions .cancel-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.password-actions .cancel-profile-btn:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+/* Password Success Page */
+
+.password-success-card {
+    text-align: center;
+    padding: 45px 30px;
+}
+
+.password-success-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 50%;
+    color: #4ade80;
+    font-size: 34px;
+}
+
+.password-success-card h2 {
+    color: #f1f5f9;
+    font-size: 23px;
+    margin: 0 0 14px;
+}
+
+.password-success-card p {
+    max-width: 480px;
+    margin: 0 auto 28px;
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.password-success-card .save-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.password-success-card .save-profile-btn:hover {
+    background: #1d4ed8;
+}

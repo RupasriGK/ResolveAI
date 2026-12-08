@@ -1775,3 +1775,22 @@ a {
     width: 0;
     height: 0;
 }
+/* Hide scrollbar inside Recent Conversations */
+.recent-conversations-list {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.recent-conversations-list::-webkit-scrollbar {
+    display: none;
+}
+html,
+body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}

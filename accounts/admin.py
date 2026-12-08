@@ -36,3 +36,36 @@ class CustomUserAdmin(UserAdmin):
         "username",
         "email",
     )
+
+
+from django.contrib import admin
+from .models import User, EmployeeNotificationPreference
+
+
+@admin.register(EmployeeNotificationPreference)
+class EmployeeNotificationPreferenceAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "user",
+        "ticket_updates",
+        "agent_replies",
+        "ticket_resolutions",
+        "updated_at",
+    )
+
+    list_filter = (
+        "ticket_updates",
+        "agent_replies",
+        "ticket_resolutions",
+    )
+
+    search_fields = (
+        "user__username",
+        "user__email",
+    )
+
+    readonly_fields = (
+        "updated_at",
+    )
+
+    ordering = ("-updated_at",)

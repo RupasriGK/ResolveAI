@@ -1,0 +1,74 @@
+
+{% extends base_template %}
+
+{% block title %}{{ article.title }} | ITResolve AI{% endblock %}
+
+{% block page_heading %}Knowledge Article{% endblock %}
+
+{% block page_subtitle %}
+Read IT troubleshooting instructions and solutions.
+{% endblock %}
+
+
+{% block articles_active %}active{% endblock %}
+
+{% block extra_css %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="knowledge-page">
+
+    <div class="knowledge-heading">
+        <div>
+            <h2>{{ article.title }}</h2>
+            <p>{{ article.summary|default:"IT troubleshooting guide" }}</p>
+        </div>
+
+        {% if request.user.role != "EMPLOYEE" %}
+            <a href="{% url 'knowledge:edit_article' article.id %}"
+               class="create-ticket-btn">
+                Edit Article
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="knowledge-table-container article-detail-content">
+
+        <div class="article-meta">
+            <span>
+                <strong>Category:</strong>
+                {{ article.category.name }}
+            </span>
+
+            <span>
+                <strong>Last Updated:</strong>
+                {{ article.updated_at|date:"d M Y" }}
+            </span>
+
+            {% if request.user.role != "EMPLOYEE" %}
+                <span>
+                    <strong>Status:</strong>
+                    {{ article.get_status_display }}
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="article-content">
+            {{ article.content|linebreaks }}
+        </div>
+
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="{% url 'knowledge:article_list' %}"
+           class="reset-filter-btn">
+            ← Back to Articles
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}
