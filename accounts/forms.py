@@ -1,6 +1,6 @@
 from django import forms
 from .models import User
-
+from .models import User, EmployeeNotificationPreference
 
 class EmployeeProfileForm(forms.ModelForm):
 
@@ -37,3 +37,14 @@ class EmployeeProfileForm(forms.ModelForm):
                 "placeholder": "Enter phone number",
             }),
         }
+
+
+class EmployeeNotificationPreferenceForm(forms.ModelForm):
+
+    class Meta:
+        model = EmployeeNotificationPreference
+        fields = [
+            "ticket_updates",
+            "agent_replies",
+            "ticket_resolutions",
+        ]

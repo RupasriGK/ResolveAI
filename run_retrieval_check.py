@@ -34,12 +34,10 @@ def test_query(question, history=None):
 
 
 # Test 1: AWS question
-test_query("What is AWS EC2?")
+if __name__ == "__main__":
+    test_query("What is AWS EC2?")
+    
 
-# Test 2: Wi-Fi question
-# test_query("I cannot connect to Wi-Fi. How can I troubleshoot it?")
-
-# Test 3: Contextual follow-up
 history = [
     {
         "role": "EMPLOYEE",

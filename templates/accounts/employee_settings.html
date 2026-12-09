@@ -57,25 +57,55 @@
             </div>
         </div>
 
-        <div class="settings-item">
-            <div class="settings-item-info">
-                <h3>Ticket Updates</h3>
-                <p>Receive updates when your ticket status changes.</p>
+        <form method="POST" class="notification-form">
+            {% csrf_token %}
+
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h3>Ticket Updates</h3>
+                    <p>Receive updates when your ticket status changes.</p>
+                </div>
+
+                <label class="notification-toggle">
+                    {{ notification_form.ticket_updates }}
+                    <span class="toggle-slider"></span>
+                </label>
             </div>
 
-            <span class="settings-status">Coming soon</span>
-        </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h3>IT Agent Replies</h3>
+                    <p>Get notified when an IT agent responds to your ticket.</p>
+                </div>
 
-        <div class="settings-item">
-            <div class="settings-item-info">
-                <h3>IT Agent Replies</h3>
-                <p>Get notified when an IT agent responds to your ticket.</p>
+                <label class="notification-toggle">
+                    {{ notification_form.agent_replies }}
+                    <span class="toggle-slider"></span>
+                </label>
             </div>
 
-            <span class="settings-status">Coming soon</span>
-        </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h3>Ticket Resolutions</h3>
+                    <p>Receive notifications when your support ticket is resolved.</p>
+                </div>
+
+                <label class="notification-toggle">
+                    {{ notification_form.ticket_resolutions }}
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="notification-actions">
+                <button type="submit" class="save-profile-btn">
+                    Save Preferences
+                </button>
+            </div>
+
+        </form>
 
     </section>
+
 
     <!-- Account Preferences -->
     <section class="settings-card">

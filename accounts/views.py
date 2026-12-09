@@ -6,11 +6,14 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
-from .models import User
+
 
 from admin_dashboard.models import ActivityLog
 from admin_dashboard.services import log_activity
 from .forms import EmployeeProfileForm
+from .models import User, EmployeeNotificationPreference
+from .models import EmployeeNotificationPreference
+from .forms import EmployeeNotificationPreferenceForm
 
 def register_view(request):
     if request.method == "POST":
@@ -169,7 +172,7 @@ def forgot_password(request):
 @login_required
 def employee_profile(request):
 
-    if request.user.role != "EMPLOYEE":
+    if request.user.role not in ["EMPLOYEE", "IT_AGENT"]:
         return redirect("login")
 
     if request.method == "POST":
@@ -180,14 +183,22 @@ def employee_profile(request):
 
         if form.is_valid():
             form.save()
-            return redirect("accounts:employee_profile")
+            return redirect("employee_profile")
 
     else:
         form = EmployeeProfileForm(instance=request.user)
 
-    return render(request, "accounts/employee_profile.html", {
-        "form": form,
-    })
+    template_name = (
+        "accounts/employee_profile.html"
+        if request.user.role == "EMPLOYEE"
+        else "accounts/agent_profile.html"
+    )
+
+    return render(
+        request,
+        template_name,
+        {"form": form}
+    )
 
 
 @login_required
@@ -196,4 +207,31 @@ def employee_settings(request):
     if request.user.role != "EMPLOYEE":
         return redirect("login")
 
-    return render(request, "accounts/employee_settings.html")
+    preferences, created = EmployeeNotificationPreference.objects.get_or_create(
+        user=request.user
+    )
+
+    if request.method == "POST":
+        form = EmployeeNotificationPreferenceForm(
+            request.POST,
+            instance=preferences
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "Notification preferences updated successfully."
+            )
+            return redirect("employee_settings")
+
+    else:
+        form = EmployeeNotificationPreferenceForm(
+            instance=preferences
+        )
+
+    return render(
+        request,
+        "accounts/employee_settings.html",
+        {"notification_form": form}
+    )

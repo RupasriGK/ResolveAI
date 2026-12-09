@@ -124,7 +124,7 @@
                 <div class="help-icon">✦</div>
                 <h4>Need Help?</h4>
                 <p>Our IT support team is ready to help you.</p>
-                <a href="#">Get Support →</a>
+                <a href="{% url 'dashboard:create_ticket' request.user.id %}">Get Support →</a>
             </div>
 
             <!-- Logout -->
@@ -175,6 +175,17 @@
             </div>
 
         </header>
+
+         <!-- Django Messages -->
+        {% if messages %}
+            <div class="django-messages">
+                {% for message in messages %}
+                    <div class="alert-message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
 
         <!-- Page Content -->
         {% block content %}

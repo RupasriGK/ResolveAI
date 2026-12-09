@@ -1,0 +1,160 @@
+
+{% extends "base/agent_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/employee_profile.css' %}">
+{% endblock %}
+
+{% block profile_active %}active{% endblock %}
+
+{% block page_heading %}My Profile{% endblock %}
+{% block page_subtitle %}View and manage your personal information{% endblock %}
+
+{% block content %}
+
+<div class="profile-container">
+
+    <div class="profile-card">
+
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+            </div>
+
+            <div class="profile-heading-info">
+                <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
+                <p>{{ request.user.get_role_display }}</p>
+            </div>
+
+            <button type="button" id="editProfileBtn" class="edit-profile-btn">
+                <i class="fas fa-pen"></i> Edit Profile
+            </button>
+        </div>
+
+        <!-- VIEW MODE -->
+        <div id="profileViewMode">
+
+            <div class="profile-details-grid">
+
+                <div class="profile-detail">
+                    <span>First Name</span>
+                    <strong>{{ request.user.first_name|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Last Name</span>
+                    <strong>{{ request.user.last_name|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Email Address</span>
+                    <strong>{{ request.user.email|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Department</span>
+                    <strong>{{ request.user.department|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Phone Number</span>
+                    <strong>{{ request.user.phone_number|default:"Not provided" }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- EDIT MODE -->
+        <div id="profileEditMode" hidden>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="profile-form-grid">
+
+                    {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="field-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="profile-actions">
+                    <button type="button" id="cancelEditBtn" class="cancel-profile-btn">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="save-profile-btn">
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- ACCOUNT INFORMATION -->
+    <div class="account-info-card">
+
+        <h3>Account Information</h3>
+
+        <div class="account-info-row">
+            <span>Username</span>
+            <strong>{{ request.user.username }}</strong>
+        </div>
+
+        <div class="account-info-row">
+            <span>Role</span>
+            <strong>{{ request.user.get_role_display }}</strong>
+        </div>
+
+        <div class="account-info-row">
+            <span>Member Since</span>
+            <strong>{{ request.user.date_joined|date:"d M Y" }}</strong>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const editProfileBtn = document.getElementById("editProfileBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const profileViewMode = document.getElementById("profileViewMode");
+    const profileEditMode = document.getElementById("profileEditMode");
+
+    editProfileBtn.addEventListener("click", function () {
+        profileViewMode.hidden = true;
+        profileEditMode.hidden = false;
+        editProfileBtn.hidden = true;
+    });
+
+    cancelEditBtn.addEventListener("click", function () {
+        profileEditMode.hidden = true;
+        profileViewMode.hidden = false;
+        editProfileBtn.hidden = false;
+    });
+</script>
+{% endblock %}
