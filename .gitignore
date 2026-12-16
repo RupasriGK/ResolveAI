@@ -30,3 +30,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# ChromaDB persistent vector database
+chroma_data/
+
+# Private original knowledge documents
+knowledge/documents/original_documents/
