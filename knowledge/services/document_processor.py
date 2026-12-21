@@ -1,4 +1,6 @@
 
+import logging
+
 from django.utils import timezone
 
 from knowledge.models import KnowledgeDocument
@@ -10,16 +12,23 @@ from knowledge.services.vector_store import (
     delete_document_chunks,
 )
 
+logger = logging.getLogger(__name__)
+
 
 def process_knowledge_document(document_id):
     """
     Extract, chunk, embed and store a Knowledge Base document.
+
+    Invalidates the BM25 cache whenever vector data may
+    have changed.
     """
 
     document = KnowledgeDocument.objects.get(id=document_id)
 
+    vectors_modified = False
+
     try:
-        # 1. Mark document as processing
+        # 1. Mark document as processing.
         document.processing_status = (
             KnowledgeDocument.ProcessingStatus.PROCESSING
         )
@@ -32,13 +41,15 @@ def process_knowledge_document(document_id):
             ]
         )
 
-        # 2. Extract document text
+        # 2. Extract document text.
         extracted_text = extract_document_text(document)
 
         if not extracted_text or not extracted_text.strip():
-            raise ValueError("The uploaded document contains no readable text.")
+            raise ValueError(
+                "The uploaded document contains no readable text."
+            )
 
-        # 3. Split text into chunks
+        # 3. Split text into chunks.
         chunks = split_text_into_chunks(
             extracted_text,
             chunk_size=1000,
@@ -48,7 +59,7 @@ def process_knowledge_document(document_id):
         if not chunks:
             raise ValueError("No text chunks were generated.")
 
-        # 4. Generate embeddings in batches
+        # 4. Generate embeddings in batches.
         all_embeddings = []
         batch_size = 32
 
@@ -68,9 +79,7 @@ def process_knowledge_document(document_id):
 
             all_embeddings.extend(embeddings)
 
-        # 5. Store new vectors
-        # ChromaDB upsert uses deterministic IDs, so existing
-        # chunk IDs are updated and new chunk IDs are inserted.
+        # 5. Store new vectors.
         stored_count = store_chunks(
             chunks=chunks,
             embeddings=all_embeddings,
@@ -78,14 +87,15 @@ def process_knowledge_document(document_id):
             document_title=document.title
         )
 
-        # Remove obsolete chunks from an earlier version,
-        # but only after the new chunks have been stored.
+        vectors_modified = True
+
+        # Remove obsolete chunks.
         delete_document_chunks(
             document.id,
             keep_count=stored_count
         )
 
-        # 6. Mark document as completed
+        # 6. Mark document as completed.
         document.processing_status = (
             KnowledgeDocument.ProcessingStatus.COMPLETED
         )
@@ -98,6 +108,13 @@ def process_knowledge_document(document_id):
                 "processing_error",
                 "processed_at"
             ]
+        )
+
+        logger.info(
+            "Knowledge document processed successfully. "
+            "Document ID: %s, Chunks: %s",
+            document.id,
+            stored_count
         )
 
         return {
@@ -121,4 +138,19 @@ def process_knowledge_document(document_id):
             ]
         )
 
+        logger.exception(
+            "Knowledge document processing failed. ID: %s",
+            document.id
+        )
+
         raise
+
+    finally:
+        # Invalidate if vector storage may have changed,
+        # including when processing fails after an upsert.
+        if vectors_modified:
+            from ai_engine.rag.hybrid_retriever import (
+                invalidate_bm25_cache
+            )
+
+            invalidate_bm25_cache()

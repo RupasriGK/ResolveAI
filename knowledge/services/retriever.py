@@ -1,16 +1,42 @@
 
+"""
+Knowledge retrieval service for ITResolve.
+
+Pipeline:
+1. Conversation-aware query rewriting.
+2. Hybrid retrieval (semantic + BM25).
+3. Reciprocal Rank Fusion.
+4. Voyage AI reranking.
+5. Return the most relevant knowledge chunks.
+"""
+
+import logging
+
+from ai_engine.config import (
+    RETRIEVAL_TOP_K,
+    RETRIEVAL_MAX_DISTANCE,
+)
+
+from ai_engine.rag.query_rewriter import rewrite_query
+from ai_engine.rag.hybrid_retriever import hybrid_retrieve
+from ai_engine.rag.reranker import rerank_candidates
+
 from knowledge.services.embedding_service import generate_embeddings
 from knowledge.services.vector_store import collection
 
 
-# Initial threshold based on retrieval testing.
-MAX_DISTANCE = 0.60
+logger = logging.getLogger(__name__)
+
+MAX_DISTANCE = RETRIEVAL_MAX_DISTANCE
+
+# Retrieve more candidates before reranking.
+RETRIEVAL_CANDIDATE_K = 10
 
 
 def build_contextual_query(question, conversation_history=None):
     """
-    Build a meaningful retrieval query using the current
-    question and previous employee questions.
+    Build a contextual fallback query using previous
+    employee questions and the current question.
     """
 
     previous_questions = []
@@ -38,42 +64,24 @@ def build_contextual_query(question, conversation_history=None):
     return question
 
 
-def retrieve_relevant_chunks(
-    question,
-    top_k=5,
-    conversation_history=None
-):
+def semantic_fallback_search(query, top_k):
     """
-    Retrieve relevant Knowledge Base chunks using
-    contextual embeddings and a distance threshold.
+    Preserve the original ChromaDB semantic retrieval
+    as a fallback if hybrid retrieval fails.
     """
-
-    if not question or not question.strip():
-        raise ValueError("Question cannot be empty.")
-
-    if top_k < 1:
-        raise ValueError("top_k must be at least 1.")
 
     total_chunks = collection.count()
 
     if total_chunks == 0:
         return []
 
-    # 1. Build contextual query.
-    retrieval_query = build_contextual_query(
-        question,
-        conversation_history
-    )
-
-    # 2. Generate query embedding.
-    question_embedding = generate_embeddings(
-        [retrieval_query],
+    embedding = generate_embeddings(
+        [query],
         input_type="query"
     )[0]
 
-    # 3. Search ChromaDB.
     results = collection.query(
-        query_embeddings=[question_embedding],
+        query_embeddings=[embedding],
         n_results=min(top_k, total_chunks),
         include=[
             "documents",
@@ -82,7 +90,6 @@ def retrieve_relevant_chunks(
         ]
     )
 
-    # 4. Filter irrelevant results.
     retrieved_chunks = []
 
     documents = results.get("documents", [[]])[0]
@@ -103,3 +110,120 @@ def retrieve_relevant_chunks(
         })
 
     return retrieved_chunks
+
+
+def retrieve_relevant_chunks(
+    question,
+    top_k=RETRIEVAL_TOP_K,
+    conversation_history=None
+):
+    """
+    Retrieve and rerank relevant Knowledge Base chunks.
+
+    Returns the top_k most relevant chunks.
+    """
+
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("Question cannot be empty.")
+
+    if (
+        not isinstance(top_k, int)
+        or isinstance(top_k, bool)
+        or top_k < 1
+    ):
+        raise ValueError("top_k must be a positive integer.")
+
+    question = question.strip()
+
+    if collection.count() == 0:
+        logger.warning("Knowledge Base contains no stored chunks.")
+        return []
+
+    # 1. Build contextual fallback query.
+    contextual_query = build_contextual_query(
+        question,
+        conversation_history
+    )
+
+    # 2. Rewrite the employee's question.
+    try:
+        retrieval_query = rewrite_query(
+            question,
+            conversation_history
+        )
+
+        if (
+            not isinstance(retrieval_query, str)
+            or not retrieval_query.strip()
+        ):
+            logger.warning(
+                "Invalid rewritten query. Using contextual fallback."
+            )
+            retrieval_query = contextual_query
+
+    except Exception:
+        logger.exception(
+            "Query rewriting failed. Using contextual fallback."
+        )
+        retrieval_query = contextual_query
+
+    retrieval_query = retrieval_query.strip()
+
+    logger.info(
+        "Starting RAG retrieval. Query: %s",
+        retrieval_query
+    )
+
+    # 3. Hybrid retrieval: semantic search + BM25 + RRF.
+    try:
+        candidates = hybrid_retrieve(
+            retrieval_query,
+            top_k=RETRIEVAL_CANDIDATE_K
+        )
+
+        logger.info(
+            "Hybrid retrieval returned %s candidates.",
+            len(candidates)
+        )
+
+    except Exception:
+        logger.exception(
+            "Hybrid retrieval failed. Using semantic fallback."
+        )
+
+        candidates = semantic_fallback_search(
+            retrieval_query,
+            RETRIEVAL_CANDIDATE_K
+        )
+
+    if not candidates:
+        logger.warning("No relevant knowledge chunks were retrieved.")
+        return []
+
+    # 4. Voyage AI reranking.
+    try:
+        reranked_chunks = rerank_candidates(
+            query=retrieval_query,
+            candidates=candidates,
+            top_k=top_k
+        )
+
+        if reranked_chunks:
+            logger.info(
+                "Voyage reranking returned %s final chunks.",
+                len(reranked_chunks)
+            )
+            return reranked_chunks[:top_k]
+
+        logger.warning(
+            "Reranking returned no results. "
+            "Using original retrieval order."
+        )
+
+    except Exception:
+        logger.exception(
+            "Voyage reranking failed. Using original retrieval order."
+        )
+
+    # 5. Safe fallback: return original retrieval results.
+    return candidates[:top_k]

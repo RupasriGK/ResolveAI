@@ -1,0 +1,85 @@
+{
+    "phase": "Phase 1 - Advanced RAG",
+    "generated_at": "2026-12-21T10:48:15.407622+00:00",
+    "retrieval": {
+        "hybrid_average": {
+            "precision@5": 0.84,
+            "recall@5": 0.6883,
+            "mrr": 1.0,
+            "ndcg@5": 0.942
+        },
+        "reranked_average": {
+            "precision@5": 0.92,
+            "recall@5": 0.7517,
+            "mrr": 1.0,
+            "ndcg@5": 0.9556
+        }
+    },
+    "answer_quality": {
+        "average_faithfulness": 4.4,
+        "average_relevance": 4.8,
+        "average_overall": 4.6,
+        "individual_results": [
+            {
+                "question_id": "network_001",
+                "question": "Windows Wi-Fi is connected but there is no internet. How can I fix it?",
+                "answer": "**Windows Wi‑Fi is connected but you can’t reach the internet – here’s what to try**\n\n1. **Confirm you’re on the right network** – make sure the Wi‑Fi you’re connected to is the company‑approved one.  \n   *[SOURCE 2]*\n\n2. **Open another approved website** – try a different site to see if the problem is site‑specific or network‑wide.  \n   *[SOURCE 2]*\n\n3. **Disconnect and reconnect** – click the Wi‑Fi icon, disconnect, then reconnect to the network.  \n   *[SOURCE 2]*\n\n4. **Check if other people have the same issue** – ask a colleague or look for a company‑wide outage notice.  \n   *[SOURCE 2]*\n\n5. **If you’re on a guest network, complete the sign‑in** – some guest networks require a quick login step.  \n   *[SOURCE 2]*\n\n6. **Restart the computer** (if you’re allowed to) – a quick reboot can clear temporary network glitches.  \n   *[SOURCE 2]*\n\n7. **If a corporate VPN is required, connect with the approved VPN app** – some internal sites need VPN access.  \n   *[SOURCE 2]*\n\n8. **If the problem persists, contact IT** – let them know the steps you’ve already taken.  \n   *[SOURCE 2]*\n\n---\n\n### Why these steps help\n\n- The issue could be a **DNS or router problem** that a simple reconnect or reboot can fix.  \n- If the problem is **network‑wide**, it’s likely an outage or configuration change that IT needs to resolve.  \n- A **VPN requirement** can block internet access if not connected.\n\nIf none of these steps restore internet access, please reach out to an IT agent with your device name, OS, and the steps you’ve already tried.",
+                "evaluation": {
+                    "faithfulness_score": 4,
+                    "faithfulness_reason": "The answer follows the troubleshooting steps outlined in the retrieved sources, especially Source 2, and references DNS/router issues that are mentioned in the context. It does not introduce unsupported claims beyond what the sources provide.",
+                    "relevance_score": 4,
+                    "relevance_reason": "The response directly addresses the employee’s issue of being connected to Wi‑Fi but lacking internet access, providing a clear, step‑by‑step troubleshooting guide that aligns with the question.",
+                    "overall_score": 4.0
+                }
+            },
+            {
+                "question_id": "network_002",
+                "question": "My laptop cannot connect to the company Wi-Fi. How can I fix this problem?",
+                "answer": "Here’s a quick, step‑by‑step guide you can try to get your laptop back on the company Wi‑Fi.  \nFollow the steps in the order shown; if one step doesn’t solve the issue, move on to the next.\n\n1. **Make sure Wi‑Fi is turned on**  \n   - On Windows, click the network icon in the taskbar and ensure the Wi‑Fi toggle is on.  \n   - On macOS, click the Wi‑Fi icon in the menu bar and select “Turn Wi‑Fi On.”  \n   (Source 1)\n\n2. **Turn off airplane mode**  \n   - Airplane mode disables all wireless radios.  \n   (Source 1)\n\n3. **Select the correct network name (SSID)**  \n   - Double‑check that you’re choosing the company’s official Wi‑Fi network, not a guest or nearby network.  \n   (Source 1)\n\n4. **Move closer to the router or access point**  \n   - A weak signal can prevent a connection.  \n   (Source 1)\n\n5. **Enter the correct Wi‑Fi password**  \n   - If the password was recently changed, you’ll need to re‑enter it.  \n   (Source 1)\n\n6. **Forget the network and reconnect**  \n   - If the password changed, “forget” the network in your device’s Wi‑Fi settings, then reconnect and re‑enter the password.  \n   (Source 1, Source 3)\n\n7. **Restart your laptop** (if allowed)  \n   - A quick reboot can clear temporary glitches.  \n   (Source 1, Source 2)\n\n8. **Check if other authorized devices can connect**  \n   - If other devices (phone, tablet, another laptop) can connect, the issue is likely specific to your laptop.  \n   (Source 3)\n\n9. **Verify the wireless adapter is working**  \n   - Open your OS’s network settings or Device Manager and confirm the Wi‑Fi adapter is visible and enabled.  \n   - Look for any warning icons or error codes.  \n   - Do not uninstall or install drivers without IT approval.  \n   (Source 4)\n\n10. **If you still can’t connect**  \n    - Contact IT support. Provide them with:  \n      * Your name or user ID  \n      * Laptop model or asset tag  \n      * Operating system version  \n      * Any error codes you saw  \n\n   (Source 9)\n\n---\n\n**If none of these steps help, please reach out to an IT agent for further assistance.**",
+                "evaluation": {
+                    "faithfulness_score": 5,
+                    "faithfulness_reason": "All troubleshooting steps and recommendations are directly derived from the retrieved knowledge base documents, with no added unsupported claims.",
+                    "relevance_score": 5,
+                    "relevance_reason": "The answer provides a comprehensive, step‑by‑step guide that directly addresses the employee’s issue of not being able to connect to the company Wi‑Fi.",
+                    "overall_score": 5.0
+                }
+            },
+            {
+                "question_id": "network_003",
+                "question": "My internet connection is extremely slow. Websites and applications are taking too long to load.",
+                "answer": "**Here’s what you can try to speed up your connection:**\n\n1. **Check if the slowdown is in one app or everywhere** – Open a few different websites or apps. If only one thing is slow, the problem might be that app, not the network.  \n   *[SOURCE 1]*\n\n2. **Move closer to the Wi‑Fi router** – A weak signal can make everything feel slow.  \n   *[SOURCE 1]*\n\n3. **Close any apps that are downloading or using a lot of bandwidth** – Too many active downloads can clog the network.  \n   *[SOURCE 1]*\n\n4. **Disconnect and reconnect to the network** (if you’re allowed to do so). This can refresh your connection.  \n   *[SOURCE 1]*, *[SOURCE 2]*\n\n5. **Ask a coworker** – See if other employees are experiencing the same slowdown. If many people are affected, it’s likely a network‑wide issue.  \n   *[SOURCE 1]*, *[SOURCE 2]*\n\n6. **Check the company’s network status** – If your organization publishes a service‑status page, look there for any reported outages or congestion.  \n   *[SOURCE 2]*\n\n7. **Run an approved internet speed test** (if your IT team provides one). Record the results and share them with IT if the speed is still low.  \n   *[SOURCE 2]*\n\n8. **If the problem persists after reconnecting** and you’ve confirmed it’s not just one app, contact IT.  \n   *[SOURCE 1]*, *[SOURCE 2]*\n\n---\n\n**When to Escalate**  \nIf the internet speed stays consistently slow, video meetings keep dropping, or multiple employees are affected, let IT know right away. They can investigate deeper network issues.  \n*[SOURCE 1]*, *[SOURCE 2]*\n\nLet me know if you need help with any of these steps!",
+                "evaluation": {
+                    "faithfulness_score": 5,
+                    "faithfulness_reason": "All troubleshooting steps and escalation criteria directly match the information provided in the retrieved knowledge base context, with no unsupported claims.",
+                    "relevance_score": 5,
+                    "relevance_reason": "The answer fully addresses the employee’s issue of an extremely slow internet connection by providing relevant troubleshooting steps and escalation guidance.",
+                    "overall_score": 5.0
+                }
+            },
+            {
+                "question_id": "network_004",
+                "question": "I cannot connect to the company VPN. The VPN connection keeps failing.",
+                "answer": "**Here’s a quick checklist to try and get your VPN working again**\n\n1. **Make sure you’re online** – Open a web browser and visit a normal site (e.g., https://www.google.com). If that works, you have an internet connection.  \n   *[SOURCE 2]*\n\n2. **Launch the company‑approved VPN app** – Use the exact application that IT has provided.  \n   *[SOURCE 2]*\n\n3. **Read the error message** – If the app shows a specific code or text, note it.  \n   *[SOURCE 2]*\n\n4. **Check your computer’s date & time** – An incorrect clock can block VPN log‑ins.  \n   *[SOURCE 2]*\n\n5. **Complete any multi‑factor authentication (MFA)** – Enter the code or approve the push notification that your phone receives.  \n   *[SOURCE 2]*\n\n6. **Close the VPN app and reopen it** – Sometimes a fresh start fixes a hiccup.  \n   *[SOURCE 2]*\n\n7. **Try connecting again** – If it still fails, note any new error messages.  \n   *[SOURCE 2]*\n\n8. **Ask if there’s a known VPN outage** – Check any IT‑posted status page or ask a colleague if they’re having the same issue.  \n   *[SOURCE 2]*\n\n9. **If the problem persists** –  \n   * Verify that the VPN server is reachable (you can ping the server’s IP if you know it).  \n   * Make sure your device meets any certificate or compliance requirements.  \n   * Confirm that no firewall or antivirus setting is blocking the VPN client.  \n   * If you see “VPN authentication repeatedly fails,” “VPN server cannot be reached,” or “certificate errors,” it’s time to contact IT.  \n   *[SOURCE 3]*\n\n10. **If you’re still stuck** – Reach out to an IT agent. They can check the VPN logs, confirm server status, and help reset any credentials or certificates that might be causing the failure.  \n    *[SOURCE 3]*\n\n---\n\n**Quick recap**\n\n- Internet working? ✅  \n- VPN app opened? ✅  \n- Date/time correct? ✅  \n- MFA done? ✅  \n- Re‑started app? ✅  \n- No known outage? ✅  \n\nIf all those are true and you’re still seeing a failure, it’s best to get IT involved. They’ll have the tools to dig deeper into server status and authentication logs.",
+                "evaluation": {
+                    "faithfulness_score": 3,
+                    "faithfulness_reason": "The answer largely follows the steps and causes listed in the retrieved sources, such as checking internet connectivity, launching the approved VPN app, verifying date/time, completing MFA, and noting error messages. However, it introduces additional troubleshooting actions—like pinging the VPN server, checking firewall or antivirus settings, and explicitly mentioning certificate compliance—that are not explicitly supported by the provided context. These extra details, while plausible, are not directly sourced from the retrieved knowledge base.",
+                    "relevance_score": 5,
+                    "relevance_reason": "The response directly addresses the employee’s issue of VPN connection failure by providing a comprehensive, step‑by‑step checklist that aligns with the problem description and expected solution in the context.",
+                    "overall_score": 4.0
+                }
+            },
+            {
+                "question_id": "network_005",
+                "question": "I am getting a DNS resolution error when opening a website.",
+                "answer": "**DNS resolution error – quick troubleshooting steps**\n\n1. **Check the URL** – Make sure the website address is typed correctly.  \n   *[SOURCE 1]*  \n\n2. **Try another approved site** – Open a different company‑approved website (e.g., `www.company.com`). If that works, the problem is likely specific to the original site.  \n   *[SOURCE 2]*  \n\n3. **See if it’s a single site or many** – If only one site fails, it may be a typo or a temporary issue with that site. If several sites fail, the problem is probably with your network or DNS.  \n   *[SOURCE 2]*  \n\n4. **Check your VPN** – If you’re supposed to use the corporate VPN, confirm it’s connected. A disconnected VPN can cause DNS errors.  \n   *[SOURCE 1]*  \n\n5. **Reconnect to the network** –  \n   - For Wi‑Fi: disconnect and reconnect to the correct network.  \n   - For wired Ethernet: ensure the cable is plugged in and the link light is on.  \n   *[SOURCE 4]*  \n\n6. **Record the exact error message** – Note any error codes or text that appears. This helps IT diagnose the issue.  \n   *[SOURCE 2]*  \n\n7. **Do not change DNS settings yourself** – Corporate DNS is managed by IT. Changing it without permission can break connectivity.  \n   *[SOURCE 2]*  \n\n**When to ask for help**\n\n- If multiple company websites are inaccessible.  \n- If the error persists after reconnecting.  \n- If other employees are experiencing the same problem.  \n  *[SOURCE 1, SOURCE 2]*  \n\nIf the steps above don’t resolve the issue, please contact an IT agent for further assistance.",
+                "evaluation": {
+                    "faithfulness_score": 5,
+                    "faithfulness_reason": "All troubleshooting steps and cautions are directly supported by the retrieved knowledge base context, with appropriate source references.",
+                    "relevance_score": 5,
+                    "relevance_reason": "The answer directly addresses the DNS resolution error issue and provides relevant troubleshooting steps for the employee.",
+                    "overall_score": 5.0
+                }
+            }
+        ]
+    }
+}
